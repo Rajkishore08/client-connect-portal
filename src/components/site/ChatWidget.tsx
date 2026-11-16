@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { sendChatMessage } from "@/lib/backend-stubs";
+import { useVertical } from "@/lib/subdomain-context";
 
 interface ChatMessage {
   id: string;
@@ -117,9 +118,16 @@ function FormattedMessageText({ text }: { text: string }) {
 }
 
 export function ChatWidget() {
+  const { vertical, isPassport, isSoftware, isMarketing } = useVertical();
   const [open, setOpen] = useState(false);
-  const [activePillar, setActivePillar] = useState<"web" | "marketing" | "passport">("web");
-  const [messages, setMessages] = useState<ChatMessage[]>([GREETING]);
+  const [activePillar, setActivePillar] = useState<"web" | "marketing" | "passport">("passport");
+  const [messages, setMessages] = useState<ChatMessage[]>([
+    {
+      id: "greeting",
+      role: "assistant",
+      text: "Hello! I am the **One World Solutions AI Concierge**.\n\nAsk any question regarding our expedited passport renewals, OCI applications, surrender certificates, or 24-hour emergency rush filing.",
+    },
+  ]);
   const [input, setInput] = useState("");
   const [typing, setTyping] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -142,7 +150,7 @@ export function ChatWidget() {
     setTyping(true);
 
     try {
-      const reply = await sendChatMessage(trimmed, history);
+      const reply = await sendChatMessage(trimmed, history, vertical);
       setTyping(false);
       setMessages((prev) => [...prev, { id: crypto.randomUUID(), role: "assistant", text: reply }]);
     } catch {

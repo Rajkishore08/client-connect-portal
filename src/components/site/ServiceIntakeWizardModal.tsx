@@ -80,8 +80,9 @@ const SUB_SERVICES: Record<string, { id: string; name: string; desc: string }[]>
     { id: "renovation", name: "Passport Renewal", desc: "Expedited international renewal assistance" },
     { id: "oci", name: "OCI Application", desc: "Overseas Citizenship of India registration & renewal" },
     { id: "renunciation", name: "Renunciation / Surrender", desc: "Passport surrender certificate & declaration" },
-    { id: "damaged", name: "Lost / Damaged Passport", desc: "Urgent 24H replacement intake" },
-    { id: "evisa", name: "E-Visa Assistance", desc: "Rush electronic visa processing" },
+    { id: "emergency", name: "24-Hour Emergency Rush", desc: "Same-day priority dispatch & urgent booking" },
+    { id: "evisa", name: "Global E-Visa Permit", desc: "UK ETA, Brazil, Kenya & Global permit filing" },
+    { id: "damaged", name: "Lost / Damaged Passport", desc: "Police report guidance & expedited replacement" },
   ],
   software: [
     { id: "web-app", name: "Dynamic Web App / Portal", desc: "Full-stack SaaS, accounts & database" },

@@ -2,7 +2,9 @@ export interface BlogPost {
   id: string;
   title: string;
   slug: string;
-  category: "Passport & Visa Guides" | "Web Development & AI" | "Digital Marketing & PPC";
+  vertical?: "passport" | "software" | "marketing" | "all";
+  targetDomain?: string;
+  category: "Passport & Visa Guides" | "Web Development & AI" | "Digital Marketing & PPC" | string;
   summary: string;
   content: string;
   coverImage: string;
@@ -194,6 +196,8 @@ export async function saveBlogToSupabase(post: BlogPost): Promise<boolean> {
     const payload = {
       title: post.title,
       slug: post.slug,
+      vertical: post.vertical || (post.category.includes("Passport") ? "passport" : post.category.includes("Web") ? "software" : "marketing"),
+      target_domain: post.targetDomain || (post.category.includes("Passport") ? "oneworldsolutionsusa.com" : post.category.includes("Web") ? "software.oneworldsolutionsusa.com" : "marketing.oneworldsolutionsusa.com"),
       category: post.category,
       summary: post.summary,
       content: post.content,

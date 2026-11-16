@@ -1,33 +1,17 @@
 import { Link } from "@tanstack/react-router";
 import {
-  Bell,
+  ArrowRight,
   ChevronDown,
-  Code2,
-  Cpu,
+  ExternalLink,
   FileText,
   Globe,
   LogOut,
-  MapPin,
-  Megaphone,
   Menu,
-  MessageSquare,
-  PhoneCall,
-  Plane,
-  ShieldCheck,
-  Sparkles,
-  TrendingUp,
-  User,
-  UserCheck,
+  Phone,
+  Zap,
 } from "lucide-react";
 import { useEffect, useState } from "react";
 
-import {
-  Accordion,
-  AccordionContent,
-  AccordionItem,
-  AccordionTrigger,
-} from "@/components/ui/accordion";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -38,17 +22,19 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
-import { OFFICE_LOCATION, PASSPORT_SERVICES } from "@/data/mock-data";
+import { OFFICE_LOCATION } from "@/data/mock-data";
 import { useAuth } from "@/lib/auth-context";
+import { useVertical } from "@/lib/subdomain-context";
 
 export function SiteHeader() {
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
-  const { user, unreadCount, logout } = useAuth();
+  const { user, logout } = useAuth();
+  const { isPassport, isSoftware, isMarketing, getDomainUrl } = useVertical();
 
   useEffect(() => {
     const handleScroll = () => {
-      setScrolled(window.scrollY > 20);
+      setScrolled(window.scrollY > 15);
     };
     handleScroll();
     window.addEventListener("scroll", handleScroll, { passive: true });
@@ -56,280 +42,707 @@ export function SiteHeader() {
   }, []);
 
   return (
-    <header className="fixed top-2 sm:top-4 left-0 right-0 z-40 w-full max-w-[1440px] mx-auto px-3 sm:px-6 pointer-events-none transition-all duration-300">
-      {/* Floating Glass Capsule Navbar */}
-      <div className="pointer-events-auto w-full rounded-full bg-white/90 backdrop-blur-xl border border-slate-200/90 shadow-xl shadow-blue-950/5 px-4 sm:px-6 py-2 transition-all">
-        <div className="flex items-center justify-between gap-3">
-          {/* Brand Rectangular Logo */}
-          <Link to="/" className="flex items-center gap-2 group py-0.5 shrink-0">
+    <header className="fixed top-2 sm:top-3.5 left-0 right-0 z-50 w-full max-w-7xl mx-auto px-3 sm:px-6 pointer-events-none transition-all duration-300">
+      {/* Floating Modern Capsule Navbar */}
+      <div
+        className={`pointer-events-auto w-full rounded-full transition-all duration-300 px-3 sm:px-4 xl:px-5 py-2 flex items-center justify-between gap-2 xl:gap-3 ${
+          isSoftware
+            ? scrolled
+              ? "bg-black/85 backdrop-blur-xl border border-white/15 text-white shadow-2xl shadow-purple-950/30"
+              : "bg-black/65 backdrop-blur-lg border border-white/10 text-white shadow-lg"
+            : scrolled
+              ? "bg-white/95 backdrop-blur-xl border border-slate-200/90 shadow-xl shadow-slate-900/5"
+              : "bg-white/90 backdrop-blur-lg border border-slate-200/80 shadow-lg shadow-slate-900/5"
+        }`}
+        style={{
+          WebkitBackdropFilter: scrolled ? "blur(24px)" : "blur(16px)",
+          backdropFilter: scrolled ? "blur(24px)" : "blur(16px)",
+        }}
+      >
+        {/* Brand Logo & Subtle Domain Identifier */}
+        <div className="flex items-center gap-2 xl:gap-2.5 shrink-0">
+          <Link to="/" className="flex items-center gap-2 group py-0.5">
             <img
-              src="/logo-rect.webp"
+              src={isSoftware ? "/logo-rect-dark.webp" : "/logo-rect.webp"}
               alt="One World Solutions"
-              className="h-7 sm:h-9 w-auto object-contain transition-transform duration-200 group-hover:scale-[1.02]"
+              className="h-7 sm:h-8 w-auto object-contain transition-transform duration-200 group-hover:scale-[1.02]"
             />
           </Link>
 
-          {/* Desktop Navigation Links (hidden on mobile) */}
-          <nav className="hidden lg:flex items-center gap-1">
+          {isPassport && (
+            <span className="hidden lg:inline-block pl-2 xl:pl-2.5 border-l border-slate-200 text-[10px] xl:text-[11px] font-medium text-slate-500 tracking-tight whitespace-nowrap">
+              Expedited Consular Desk
+            </span>
+          )}
+          {isSoftware && (
+            <span className="hidden lg:inline-block pl-2 xl:pl-2.5 border-l border-white/20 text-[10px] xl:text-[11px] font-medium text-purple-300 tracking-tight whitespace-nowrap">
+              Custom Software &amp; AI
+            </span>
+          )}
+          {isMarketing && (
+            <span className="hidden lg:inline-block pl-2 xl:pl-2.5 border-l border-slate-200 text-[10px] xl:text-[11px] font-medium text-rose-600 tracking-tight whitespace-nowrap">
+              Growth &amp; PPC Desk
+            </span>
+          )}
+        </div>
+
+        {/* Desktop Navigation Links — Passport Main Domain */}
+        {isPassport && (
+          <nav className="hidden lg:flex items-center gap-0.5 xl:gap-1">
             <Link
               to="/"
               preload="intent"
-              activeProps={{ className: "bg-blue-50 text-blue-600 font-bold" }}
-              className="rounded-full px-3.5 py-2 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-100 whitespace-nowrap"
+              activeOptions={{ exact: true }}
+              activeProps={{ className: "text-blue-600 font-semibold" }}
+              className="rounded-full px-2.5 xl:px-3 py-1 xl:py-1.5 text-[11px] xl:text-xs font-medium text-slate-700 transition-colors hover:bg-slate-100 hover:text-slate-900 whitespace-nowrap"
             >
               Home
             </Link>
 
-            <Link
-              to="/about"
-              preload="intent"
-              activeProps={{ className: "bg-blue-50 text-blue-600 font-bold" }}
-              className="rounded-full px-3.5 py-2 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-100 whitespace-nowrap"
-            >
-              About &amp; Team
-            </Link>
-
-            <Link
-              to="/passport"
-              preload="intent"
-              activeProps={{ className: "bg-blue-50 text-blue-600 font-bold" }}
-              className="rounded-full px-3 py-1.5 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-100 whitespace-nowrap flex items-center gap-1.5"
-            >
-              <Plane className="h-3.5 w-3.5 text-blue-600" /> Passport Services
-            </Link>
-
-            <Link
-              to="/web-development"
-              preload="intent"
-              activeProps={{ className: "bg-blue-50 text-blue-600 font-bold" }}
-              className="rounded-full px-3 py-1.5 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-100 whitespace-nowrap flex items-center gap-1.5"
-            >
-              <Code2 className="h-3.5 w-3.5 text-blue-600" /> Custom Software &amp; Web
-            </Link>
-
-            <Link
-              to="/digital-marketing"
-              preload="intent"
-              activeProps={{ className: "bg-blue-50 text-blue-600 font-bold" }}
-              className="rounded-full px-3 py-1.5 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-100 whitespace-nowrap flex items-center gap-1.5"
-            >
-              <TrendingUp className="h-3.5 w-3.5 text-blue-600" /> Digital Marketing
-            </Link>
-
+            {/* Passport Services Dropdown */}
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <button className="rounded-full px-3 py-1.5 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-100 whitespace-nowrap flex items-center gap-1 cursor-pointer">
-                  <Cpu className="h-3.5 w-3.5 text-blue-600" /> AI Platforms <ChevronDown className="h-3 w-3 text-slate-400" />
+                <button className="rounded-full px-2.5 xl:px-3 py-1 xl:py-1.5 text-[11px] xl:text-xs font-medium text-slate-700 transition-colors hover:bg-slate-100 hover:text-slate-900 flex items-center gap-1 cursor-pointer whitespace-nowrap">
+                  <span>Passport Services</span>
+                  <ChevronDown className="h-3 w-3 text-slate-400" />
                 </button>
               </DropdownMenuTrigger>
-              <DropdownMenuContent align="start" className="w-56 p-2 bg-white z-[9999]">
+              <DropdownMenuContent
+                align="start"
+                className="w-80 p-2 bg-white/95 backdrop-blur-md shadow-xl rounded-2xl border border-slate-200 z-[9999]"
+              >
                 <DropdownMenuItem asChild>
-                  <Link to="/agentic-ai-platform" preload="intent" className="cursor-pointer text-xs py-2 font-semibold flex items-center gap-2">
-                    <Sparkles className="h-4 w-4 text-indigo-600" /> Agentic AI Platform
+                  <Link
+                    to="/passport/$service"
+                    params={{ service: "passport-renewal" }}
+                    className="p-2.5 rounded-xl cursor-pointer hover:bg-slate-50 transition-colors block"
+                  >
+                    <div className="flex items-center justify-between">
+                      <span className="text-xs font-semibold text-slate-900">Passport Renewal</span>
+                      <span className="text-[10px] font-medium bg-blue-50 text-blue-700 px-2 py-0.5 rounded-full">
+                        24H Rush
+                      </span>
+                    </div>
+                    <p className="text-[11px] text-slate-500 mt-0.5">
+                      Expiring or expired adult &amp; child passport books
+                    </p>
                   </Link>
                 </DropdownMenuItem>
+
                 <DropdownMenuItem asChild>
-                  <Link to="/whatsapp-automation-tool" preload="intent" className="cursor-pointer text-xs py-2 font-semibold flex items-center gap-2">
-                    <MessageSquare className="h-4 w-4 text-emerald-600" /> WhatsApp Automation Engine
+                  <Link
+                    to="/passport/$service"
+                    params={{ service: "oci" }}
+                    className="p-2.5 rounded-xl cursor-pointer hover:bg-slate-50 transition-colors block"
+                  >
+                    <div className="flex items-center justify-between">
+                      <span className="text-xs font-semibold text-slate-900">OCI Card Application</span>
+                      <span className="text-[10px] font-medium bg-emerald-50 text-emerald-700 px-2 py-0.5 rounded-full">
+                        NRI Specialist
+                      </span>
+                    </div>
+                    <p className="text-[11px] text-slate-500 mt-0.5">
+                      New registration, adult renewals &amp; minor cards
+                    </p>
+                  </Link>
+                </DropdownMenuItem>
+
+                <DropdownMenuItem asChild>
+                  <Link
+                    to="/passport/$service"
+                    params={{ service: "renunciation" }}
+                    className="p-2.5 rounded-xl cursor-pointer hover:bg-slate-50 transition-colors block"
+                  >
+                    <div className="flex items-center justify-between">
+                      <span className="text-xs font-semibold text-slate-900">Surrender / Renunciation</span>
+                      <span className="text-[10px] font-medium bg-amber-50 text-amber-700 px-2 py-0.5 rounded-full">
+                        Mandatory
+                      </span>
+                    </div>
+                    <p className="text-[11px] text-slate-500 mt-0.5">
+                      Post-naturalization foreign passport surrender
+                    </p>
+                  </Link>
+                </DropdownMenuItem>
+
+                <DropdownMenuItem asChild>
+                  <Link
+                    to="/passport/$service"
+                    params={{ service: "emergency-certificate" }}
+                    className="p-2.5 rounded-xl cursor-pointer hover:bg-rose-50/50 transition-colors block"
+                  >
+                    <div className="flex items-center justify-between">
+                      <span className="text-xs font-semibold text-rose-700">Emergency Travel Pass</span>
+                      <span className="text-[10px] font-medium bg-rose-50 text-rose-700 px-2 py-0.5 rounded-full">
+                        Same-Day
+                      </span>
+                    </div>
+                    <p className="text-[11px] text-slate-500 mt-0.5">
+                      Urgent return travel within 24 to 72 hours
+                    </p>
+                  </Link>
+                </DropdownMenuItem>
+
+                <DropdownMenuItem asChild>
+                  <Link
+                    to="/passport/$service"
+                    params={{ service: "e-visa" }}
+                    className="p-2.5 rounded-xl cursor-pointer hover:bg-slate-50 transition-colors block"
+                  >
+                    <span className="text-xs font-semibold text-slate-900">Global E-Visas &amp; Permits</span>
+                    <p className="text-[11px] text-slate-500 mt-0.5">
+                      UK ETA, Brazil, Kenya &amp; entry clearances
+                    </p>
+                  </Link>
+                </DropdownMenuItem>
+
+                <DropdownMenuItem asChild>
+                  <Link
+                    to="/passport/$service"
+                    params={{ service: "lost-damaged-passport" }}
+                    className="p-2.5 rounded-xl cursor-pointer hover:bg-slate-50 transition-colors block"
+                  >
+                    <span className="text-xs font-semibold text-slate-900">Lost or Damaged Passport</span>
+                    <p className="text-[11px] text-slate-500 mt-0.5">
+                      Police report guidance &amp; expedited replacement
+                    </p>
                   </Link>
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
 
             <Link
+              to="/passport/$service"
+              params={{ service: "emergency-certificate" }}
+              preload="intent"
+              activeProps={{ className: "bg-rose-50 text-rose-700 font-semibold" }}
+              className="rounded-full px-2 xl:px-2.5 py-1 text-[11px] xl:text-xs font-medium text-rose-600 hover:text-rose-700 hover:bg-rose-50/80 transition-colors flex items-center gap-1"
+            >
+              <Zap className="h-3 w-3 fill-rose-600 text-rose-600" />
+              <span>24H Rush</span>
+            </Link>
+
+            <Link
               to="/track"
               preload="intent"
-              activeProps={{ className: "bg-blue-50 text-blue-600 font-bold" }}
-              className="rounded-full px-3 py-1.5 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-100 whitespace-nowrap"
+              activeProps={{ className: "text-blue-600 font-semibold" }}
+              className="rounded-full px-2 xl:px-2.5 py-1 xl:py-1.5 text-[11px] xl:text-xs font-medium text-slate-700 transition-colors hover:bg-slate-100 hover:text-slate-900 whitespace-nowrap"
             >
-              Track Application
+              Track Status
             </Link>
+
+            <Link
+              to="/book"
+              preload="intent"
+              activeProps={{ className: "text-blue-600 font-semibold" }}
+              className="rounded-full px-2 xl:px-2.5 py-1 xl:py-1.5 text-[11px] xl:text-xs font-medium text-slate-700 transition-colors hover:bg-slate-100 hover:text-slate-900 whitespace-nowrap"
+            >
+              Consultation
+            </Link>
+
+            {/* Other Services Switcher Dropdown */}
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <button className="rounded-full px-2 xl:px-2.5 py-1 xl:py-1.5 text-[11px] xl:text-xs font-medium text-slate-500 hover:text-slate-900 hover:bg-slate-100 transition-colors flex items-center gap-1 cursor-pointer whitespace-nowrap">
+                  <Globe className="h-3 w-3 text-slate-400" />
+                  <span>Other Services</span>
+                  <ChevronDown className="h-2.5 w-2.5 text-slate-400" />
+                </button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent
+                align="end"
+                className="w-72 p-2 bg-white/95 backdrop-blur-md shadow-xl rounded-2xl border border-slate-200 z-[9999]"
+              >
+                <DropdownMenuLabel className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider px-2 py-1">
+                  ABHIPRIYA GROUPS LLC Services
+                </DropdownMenuLabel>
+                <DropdownMenuItem asChild>
+                  <a
+                    href={getDomainUrl("software")}
+                    className="p-2 rounded-xl cursor-pointer hover:bg-indigo-50 block transition-colors group"
+                  >
+                    <div className="flex items-center justify-between">
+                      <span className="text-xs font-semibold text-slate-900 group-hover:text-indigo-700">
+                        Custom Software &amp; AI
+                      </span>
+                      <ExternalLink className="h-3 w-3 text-slate-400 group-hover:text-indigo-600" />
+                    </div>
+                    <p className="text-[11px] text-slate-500 mt-0.5">
+                      Web apps, SaaS platforms &amp; workflow automation
+                    </p>
+                  </a>
+                </DropdownMenuItem>
+                <DropdownMenuItem asChild>
+                  <a
+                    href={getDomainUrl("marketing")}
+                    className="p-2 rounded-xl cursor-pointer hover:bg-rose-50 block transition-colors group"
+                  >
+                    <div className="flex items-center justify-between">
+                      <span className="text-xs font-semibold text-slate-900 group-hover:text-rose-700">
+                        Digital Marketing &amp; SEO
+                      </span>
+                      <ExternalLink className="h-3 w-3 text-slate-400 group-hover:text-rose-600" />
+                    </div>
+                    <p className="text-[11px] text-slate-500 mt-0.5">
+                      Google Ads, organic rankings &amp; CRO growth
+                    </p>
+                  </a>
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
           </nav>
+        )}
 
-          {/* Right Header Desktop Controls */}
-          <div className="hidden lg:flex items-center gap-2">
-            {user ? (
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <button className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white p-1.5 pr-3 text-xs font-bold text-slate-900 hover:bg-slate-50 cursor-pointer shadow-2xs">
-                    {user.avatar ? (
-                      <img src={user.avatar} alt={user.name} className="h-7 w-7 rounded-lg object-cover" />
-                    ) : (
-                      <div className="h-7 w-7 rounded-lg bg-blue-100 text-blue-700 font-bold grid place-items-center">
-                        {user.name.charAt(0).toUpperCase()}
-                      </div>
-                    )}
-                    <span className="max-w-[100px] truncate">{user.name}</span>
-                  </button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="end" className="w-56 p-2 bg-white z-[9999]">
-                  <DropdownMenuLabel className="font-normal">
-                    <p className="text-xs font-extrabold text-slate-900">{user.name}</p>
-                    <p className="text-[11px] text-slate-500 truncate">{user.email}</p>
-                  </DropdownMenuLabel>
-                  <DropdownMenuSeparator />
-                  <DropdownMenuItem asChild>
-                    <Link to="/account" preload="intent" className="cursor-pointer text-xs py-2 font-semibold flex items-center gap-2">
-                      <FileText className="h-4 w-4 text-blue-600" /> My Applications
-                    </Link>
-                  </DropdownMenuItem>
-                  <DropdownMenuSeparator />
-                  <DropdownMenuItem onClick={logout} className="cursor-pointer text-xs py-2 font-semibold text-red-600 flex items-center gap-2">
-                    <LogOut className="h-4 w-4" /> Sign Out
-                  </DropdownMenuItem>
-                </DropdownMenuContent>
-              </DropdownMenu>
-            ) : (
-              <div className="flex items-center gap-1.5">
-                <Button asChild variant="ghost" size="sm" className="font-bold text-xs">
-                  <Link to="/auth/login" preload="intent">Sign In</Link>
-                </Button>
-                <Button asChild size="sm" className="bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs shadow-xs">
-                  <Link to="/auth/signup" preload="intent">Sign Up</Link>
-                </Button>
-              </div>
-            )}
+        {/* Desktop Navigation Links — Software Subdomain */}
+        {isSoftware && (
+          <nav className="hidden lg:flex items-center gap-1">
+            <Link
+              to="/web-development"
+              preload="intent"
+              activeProps={{ className: "bg-white/15 text-white font-semibold" }}
+              className="rounded-full px-3 py-1.5 text-xs font-medium text-slate-300 hover:text-white hover:bg-white/10 transition-colors whitespace-nowrap"
+            >
+              Web &amp; SaaS
+            </Link>
+            <Link
+              to="/agentic-ai-platform"
+              preload="intent"
+              activeProps={{ className: "bg-white/15 text-white font-semibold" }}
+              className="rounded-full px-3 py-1.5 text-xs font-medium text-slate-300 hover:text-white hover:bg-white/10 transition-colors whitespace-nowrap"
+            >
+              Agentic AI
+            </Link>
+            <Link
+              to="/whatsapp-automation-tool"
+              preload="intent"
+              activeProps={{ className: "bg-emerald-500/20 text-emerald-300 font-semibold" }}
+              className="rounded-full px-3 py-1.5 text-xs font-medium text-slate-300 hover:text-emerald-300 hover:bg-white/10 transition-colors whitespace-nowrap"
+            >
+              WhatsApp Engine
+            </Link>
+            <Link
+              to="/track"
+              preload="intent"
+              activeProps={{ className: "bg-white/15 text-white font-semibold" }}
+              className="rounded-full px-3 py-1.5 text-xs font-medium text-slate-300 hover:text-white hover:bg-white/10 transition-colors whitespace-nowrap"
+            >
+              Track Project
+            </Link>
+            <a
+              href={getDomainUrl("passport")}
+              className="rounded-full px-3 py-1.5 text-xs font-semibold text-purple-300 hover:text-white hover:bg-white/10 flex items-center gap-1 whitespace-nowrap transition-colors"
+            >
+              Passport Portal <ExternalLink className="h-3 w-3" />
+            </a>
+          </nav>
+        )}
 
-            <Button asChild size="sm" className="rounded-full bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs px-4 py-2 shadow-sm ml-1 cursor-pointer">
-              <Link to="/book" preload="intent">Book Call</Link>
-            </Button>
-          </div>
+        {/* Desktop Navigation Links — Marketing Subdomain */}
+        {isMarketing && (
+          <nav className="hidden lg:flex items-center gap-0.5">
+            <Link
+              to="/digital-marketing"
+              preload="intent"
+              activeProps={{ className: "bg-rose-50 text-rose-700 font-semibold" }}
+              className="rounded-full px-3 py-1.5 text-xs font-medium text-slate-700 hover:text-rose-600 hover:bg-slate-100 transition-colors whitespace-nowrap"
+            >
+              SEO &amp; PPC Growth
+            </Link>
+            <Link
+              to="/track"
+              preload="intent"
+              activeProps={{ className: "bg-rose-50 text-rose-700 font-semibold" }}
+              className="rounded-full px-3 py-1.5 text-xs font-medium text-slate-700 hover:text-rose-600 hover:bg-slate-100 transition-colors whitespace-nowrap"
+            >
+              Track Campaign
+            </Link>
+            <a
+              href={getDomainUrl("passport")}
+              className="rounded-full px-3 py-1.5 text-xs font-semibold text-blue-600 hover:underline flex items-center gap-1 whitespace-nowrap"
+            >
+              Passport Portal <ExternalLink className="h-3 w-3" />
+            </a>
+          </nav>
+        )}
 
-          {/* Mobile Right Bar Hamburger Menu Button (< 1024px) */}
-          <div className="flex lg:hidden items-center gap-2">
-            <Sheet open={open} onOpenChange={setOpen}>
-              <SheetTrigger asChild>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  className="rounded-xl border border-slate-200 bg-white font-bold text-xs gap-1.5 px-3 py-2 text-slate-900 shadow-2xs hover:bg-slate-100 cursor-pointer"
-                  aria-label="Open navigation menu"
+        {/* Right Desktop Controls & Primary Action Button */}
+        <div className="hidden lg:flex items-center gap-1.5 xl:gap-2 shrink-0">
+          {/* Direct Phone Line Pill — Always visible on desktop */}
+          <a
+            href={`tel:${OFFICE_LOCATION.phone}`}
+            className={`inline-flex items-center gap-1.5 text-[11px] xl:text-xs font-medium px-2.5 xl:px-3 py-1 xl:py-1.5 rounded-full transition-colors whitespace-nowrap ${
+              isSoftware
+                ? "text-slate-200 hover:text-white bg-white/10 hover:bg-white/15 border border-white/10"
+                : "text-slate-600 hover:text-blue-600 bg-slate-100/90 hover:bg-slate-200/70"
+            }`}
+          >
+            <Phone className={`h-3 w-3 shrink-0 ${isSoftware ? "text-purple-300" : "text-blue-600"}`} />
+            <span>{OFFICE_LOCATION.phone}</span>
+          </a>
+
+          {/* User Account / Login */}
+          {user ? (
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <button
+                  className={`inline-flex items-center gap-1.5 xl:gap-2 rounded-full px-2 xl:px-2.5 py-1 text-[11px] xl:text-xs font-medium cursor-pointer transition-colors shadow-2xs ${
+                    isSoftware
+                      ? "border border-white/15 bg-white/10 text-white hover:bg-white/20"
+                      : "border border-slate-200 bg-slate-50/80 text-slate-800 hover:bg-slate-100"
+                  }`}
                 >
-                  <Menu className="h-5 w-5 text-slate-900" />
-                  <span className="font-extrabold text-xs">Menu</span>
-                </Button>
-              </SheetTrigger>
+                  <div className="h-4.5 w-4.5 xl:h-5 xl:w-5 rounded-full bg-blue-600 text-white font-bold grid place-items-center text-[9px] xl:text-[10px]">
+                    {user.name.charAt(0).toUpperCase()}
+                  </div>
+                  <span className="max-w-[70px] xl:max-w-[90px] truncate text-[11px] xl:text-xs">{user.name}</span>
+                  <ChevronDown className="h-2.5 w-2.5 text-slate-400" />
+                </button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent
+                align="end"
+                className="w-56 p-2 bg-white/95 backdrop-blur-md rounded-2xl shadow-xl border border-slate-200 z-[9999]"
+              >
+                <DropdownMenuLabel className="font-normal px-2 py-1.5">
+                  <p className="text-xs font-semibold text-slate-900">{user.name}</p>
+                  <p className="text-[11px] text-slate-500 truncate">{user.email}</p>
+                </DropdownMenuLabel>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem asChild>
+                  <Link to="/account" className="cursor-pointer text-xs py-2 font-medium flex items-center gap-2">
+                    <FileText className="h-3.5 w-3.5 text-blue-600" /> My Applications
+                  </Link>
+                </DropdownMenuItem>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem
+                  onClick={logout}
+                  className="cursor-pointer text-xs py-2 font-medium text-rose-600 flex items-center gap-2"
+                >
+                  <LogOut className="h-3.5 w-3.5" /> Sign Out
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          ) : (
+            <Link
+              to="/auth/login"
+              className={`rounded-full px-2 xl:px-2.5 py-1 xl:py-1.5 text-[11px] xl:text-xs font-medium transition-colors whitespace-nowrap ${
+                isSoftware
+                  ? "text-slate-300 hover:text-white hover:bg-white/10"
+                  : "text-slate-700 hover:text-slate-900 hover:bg-slate-100"
+              }`}
+            >
+              Client Login
+            </Link>
+          )}
 
-              <SheetContent side="right" className="w-[88vw] max-w-sm overflow-y-auto bg-white p-6 z-[9999]">
-                <div className="flex flex-col gap-4 mt-4">
-                  {/* User Profile or Auth Buttons in Drawer */}
-                  {user ? (
-                    <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 flex items-center justify-between">
-                      <div className="flex items-center gap-3">
-                        <div className="h-9 w-9 rounded-xl bg-blue-100 text-blue-700 font-bold grid place-items-center">
-                          {user.name.charAt(0).toUpperCase()}
-                        </div>
-                        <div>
-                          <p className="text-xs font-bold text-slate-900">{user.name}</p>
-                          <p className="text-[10px] text-slate-500">{user.email}</p>
-                        </div>
+          {/* Primary CTA Button */}
+          <Button
+            asChild
+            size="sm"
+            className={`rounded-full font-semibold text-[11px] xl:text-xs px-3 xl:px-4 h-7.5 xl:h-8 shadow-xs transition-colors cursor-pointer inline-flex items-center gap-1 whitespace-nowrap ${
+              isSoftware
+                ? "bg-white hover:bg-slate-200 text-black shadow-purple-950/40"
+                : "bg-blue-600 hover:bg-blue-700 text-white"
+            }`}
+          >
+            {isSoftware ? (
+              <a href="#intake-form">
+                Start Project <ArrowRight className="h-3 w-3 ml-0.5" />
+              </a>
+            ) : (
+              <Link to="/passport/$service" params={{ service: "passport-renewal" }}>
+                Start Intake <ArrowRight className="h-3 w-3 ml-0.5" />
+              </Link>
+            )}
+          </Button>
+        </div>
+
+        {/* Mobile Controls (< 1024px) */}
+        <div className="flex lg:hidden items-center gap-1.5">
+          <a
+            href={`tel:${OFFICE_LOCATION.phone}`}
+            className={`p-1.5 rounded-full transition-colors ${
+              isSoftware
+                ? "border border-white/15 text-purple-300 hover:bg-white/10"
+                : "border border-slate-200 text-blue-600 hover:bg-blue-50"
+            }`}
+            aria-label="Call Hotline"
+          >
+            <Phone className="h-3.5 w-3.5" />
+          </a>
+
+          <Sheet open={open} onOpenChange={setOpen}>
+            <SheetTrigger asChild>
+              <Button
+                variant="outline"
+                size="sm"
+                className={`rounded-full font-medium text-xs gap-1 px-3 h-8 cursor-pointer shadow-2xs ${
+                  isSoftware
+                    ? "border border-white/15 bg-white/10 text-white hover:bg-white/20"
+                    : "border border-slate-200 bg-white text-slate-800 hover:bg-slate-100"
+                }`}
+                aria-label="Open Navigation Menu"
+              >
+                <Menu className={`h-3.5 w-3.5 ${isSoftware ? "text-white" : "text-slate-800"}`} />
+                <span>Menu</span>
+              </Button>
+            </SheetTrigger>
+
+            <SheetContent
+              side="right"
+              className={`w-[85vw] max-w-sm overflow-y-auto p-6 z-[9999] ${
+                isSoftware ? "bg-[#0d0d12] border-l border-white/10 text-white" : "bg-white text-slate-900"
+              }`}
+            >
+              <div className="flex flex-col gap-5 mt-2">
+                {/* Emergency / Support Hotline in Drawer */}
+                <div
+                  className={`p-3.5 rounded-2xl border ${
+                    isSoftware
+                      ? "bg-purple-950/40 border-purple-500/30"
+                      : "bg-blue-50 border-blue-200/80"
+                  }`}
+                >
+                  <p
+                    className={`text-[11px] font-semibold uppercase tracking-wider ${
+                      isSoftware ? "text-purple-300" : "text-blue-600"
+                    }`}
+                  >
+                    Direct Desk Support
+                  </p>
+                  <a
+                    href={`tel:${OFFICE_LOCATION.phone}`}
+                    className={`text-base font-bold block mt-0.5 ${
+                      isSoftware ? "text-white" : "text-slate-900"
+                    }`}
+                  >
+                    {OFFICE_LOCATION.phone}
+                  </a>
+                  <p className={`text-[11px] mt-0.5 ${isSoftware ? "text-slate-400" : "text-slate-500"}`}>
+                    Chicago Operations Desk • Available Today
+                  </p>
+                </div>
+
+                {/* Software Mobile Navigation */}
+                {isSoftware ? (
+                  <div className="space-y-1">
+                    <div className="pb-1">
+                      <p className="px-3.5 text-[10px] font-semibold uppercase tracking-wider text-purple-400">
+                        Software &amp; AI Capabilities
+                      </p>
+                    </div>
+
+                    <Link
+                      to="/web-development"
+                      onClick={() => setOpen(false)}
+                      className="block rounded-xl px-3.5 py-2 text-xs font-semibold text-slate-200 hover:bg-white/10 hover:text-white"
+                    >
+                      Web &amp; SaaS Platforms
+                    </Link>
+                    <Link
+                      to="/agentic-ai-platform"
+                      onClick={() => setOpen(false)}
+                      className="block rounded-xl px-3.5 py-2 text-xs font-medium text-slate-300 hover:bg-white/10 hover:text-white"
+                    >
+                      Agentic AI Platform
+                    </Link>
+                    <Link
+                      to="/whatsapp-automation-tool"
+                      onClick={() => setOpen(false)}
+                      className="block rounded-xl px-3.5 py-2 text-xs font-medium text-slate-300 hover:bg-white/10 hover:text-white"
+                    >
+                      WhatsApp Automation Engine
+                    </Link>
+                    <Link
+                      to="/track"
+                      onClick={() => setOpen(false)}
+                      className="block rounded-xl px-3.5 py-2 text-xs font-medium text-slate-300 hover:bg-white/10 hover:text-white"
+                    >
+                      Track Active Project
+                    </Link>
+                    <Link
+                      to="/book"
+                      onClick={() => setOpen(false)}
+                      className="block rounded-xl px-3.5 py-2 text-xs font-medium text-slate-300 hover:bg-white/10 hover:text-white"
+                    >
+                      Schedule Technical Scoping Call
+                    </Link>
+                    <Link
+                      to="/auth/login"
+                      onClick={() => setOpen(false)}
+                      className="block rounded-xl px-3.5 py-2 text-xs font-medium text-slate-300 hover:bg-white/10 hover:text-white"
+                    >
+                      Client Portal Login
+                    </Link>
+
+                    {/* Return to Passport */}
+                    <div className="pt-3 border-t border-white/10">
+                      <p className="px-3.5 text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+                        Other Portals
+                      </p>
+                      <div className="mt-1 space-y-1">
+                        <a
+                          href={getDomainUrl("passport")}
+                          className="flex items-center justify-between rounded-xl px-3.5 py-2 text-xs font-semibold text-purple-300 hover:bg-white/10"
+                        >
+                          <span>Passport &amp; Consular Concierge</span>
+                          <ExternalLink className="h-3 w-3" />
+                        </a>
+                        <a
+                          href={getDomainUrl("marketing")}
+                          className="flex items-center justify-between rounded-xl px-3.5 py-2 text-xs font-semibold text-rose-400 hover:bg-white/10"
+                        >
+                          <span>Digital Marketing &amp; SEO</span>
+                          <ExternalLink className="h-3 w-3" />
+                        </a>
                       </div>
-                      <Button variant="ghost" size="sm" onClick={logout} className="text-xs text-red-600">
-                        Sign Out
-                      </Button>
                     </div>
-                  ) : (
-                    <div className="grid grid-cols-2 gap-2">
-                      <Button asChild variant="outline" className="w-full font-bold text-xs">
-                        <Link to="/auth/login" onClick={() => setOpen(false)}>Sign In</Link>
-                      </Button>
-                      <Button asChild className="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs">
-                        <Link to="/auth/signup" onClick={() => setOpen(false)}>Sign Up</Link>
-                      </Button>
-                    </div>
-                  )}
-
-                  {/* Navigation Accordion & Links */}
-                  <div className="space-y-1 border-t border-slate-100 pt-3">
+                  </div>
+                ) : (
+                  /* Passport Mobile Navigation */
+                  <div className="space-y-1">
                     <Link
                       to="/"
                       onClick={() => setOpen(false)}
-                      className="block rounded-xl px-3.5 py-2.5 text-sm font-bold text-slate-900 hover:bg-slate-100"
+                      className="block rounded-xl px-3.5 py-2 text-xs font-semibold text-slate-900 hover:bg-slate-100"
                     >
                       Home
                     </Link>
 
-                    <Link
-                      to="/about"
-                      onClick={() => setOpen(false)}
-                      className="block rounded-xl px-3.5 py-2.5 text-sm font-bold text-slate-900 hover:bg-slate-100"
-                    >
-                      About &amp; Leadership Team
-                    </Link>
-
-                    <Accordion type="single" collapsible className="w-full">
-                      <AccordionItem value="services-mobile" className="border-none">
-                        <AccordionTrigger className="px-3.5 py-2.5 text-sm font-bold text-slate-900 hover:no-underline">
-                          Services Catalog
-                        </AccordionTrigger>
-                        <AccordionContent className="pl-4 space-y-1 pt-1 pb-2">
-                          <Link
-                            to="/passport"
-                            onClick={() => setOpen(false)}
-                            className="block rounded-lg px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100"
-                          >
-                            Passport &amp; Consular Services
-                          </Link>
-                          <Link
-                            to="/web-development"
-                            onClick={() => setOpen(false)}
-                            className="block rounded-lg px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100"
-                          >
-                            Website &amp; Web App Dev
-                          </Link>
-                          <Link
-                            to="/digital-marketing"
-                            onClick={() => setOpen(false)}
-                            className="block rounded-lg px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100"
-                          >
-                            Digital Growth &amp; PPC Marketing
-                          </Link>
-                          <Link
-                            to="/agentic-ai-platform"
-                            onClick={() => setOpen(false)}
-                            className="block rounded-lg px-3 py-2 text-xs font-semibold text-indigo-700 hover:bg-slate-100"
-                          >
-                            Agentic AI Platform
-                          </Link>
-                          <Link
-                            to="/whatsapp-automation-tool"
-                            onClick={() => setOpen(false)}
-                            className="block rounded-lg px-3 py-2 text-xs font-semibold text-emerald-700 hover:bg-slate-100"
-                          >
-                            WhatsApp Automation Engine
-                          </Link>
-                        </AccordionContent>
-                      </AccordionItem>
-                    </Accordion>
+                    <div className="pt-2 pb-1">
+                      <p className="px-3.5 text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+                        Passport Services
+                      </p>
+                    </div>
 
                     <Link
-                      to="/blog"
+                      to="/passport/$service"
+                      params={{ service: "passport-renewal" }}
                       onClick={() => setOpen(false)}
-                      className="block rounded-xl px-3.5 py-2.5 text-sm font-bold text-slate-900 hover:bg-slate-100"
+                      className="block rounded-xl px-3.5 py-2 text-xs font-medium text-slate-800 hover:bg-blue-50"
                     >
-                      Blog &amp; Consular Guides
+                      Passport Renewal (Adult &amp; Child)
                     </Link>
+                    <Link
+                      to="/passport/$service"
+                      params={{ service: "oci" }}
+                      onClick={() => setOpen(false)}
+                      className="block rounded-xl px-3.5 py-2 text-xs font-medium text-slate-800 hover:bg-blue-50"
+                    >
+                      OCI Card Application &amp; Renewal
+                    </Link>
+                    <Link
+                      to="/passport/$service"
+                      params={{ service: "renunciation" }}
+                      onClick={() => setOpen(false)}
+                      className="block rounded-xl px-3.5 py-2 text-xs font-medium text-slate-800 hover:bg-blue-50"
+                    >
+                      Surrender &amp; Renunciation Certificate
+                    </Link>
+                    <Link
+                      to="/passport/$service"
+                      params={{ service: "emergency-certificate" }}
+                      onClick={() => setOpen(false)}
+                      className="block rounded-xl px-3.5 py-2 text-xs font-semibold text-rose-600 hover:bg-rose-50"
+                    >
+                      24-Hour Emergency Rush
+                    </Link>
+                    <Link
+                      to="/passport/$service"
+                      params={{ service: "e-visa" }}
+                      onClick={() => setOpen(false)}
+                      className="block rounded-xl px-3.5 py-2 text-xs font-medium text-slate-800 hover:bg-blue-50"
+                    >
+                      Global E-Visas
+                    </Link>
+                    <Link
+                      to="/passport/$service"
+                      params={{ service: "lost-damaged-passport" }}
+                      onClick={() => setOpen(false)}
+                      className="block rounded-xl px-3.5 py-2 text-xs font-medium text-slate-800 hover:bg-blue-50"
+                    >
+                      Lost or Damaged Passport
+                    </Link>
+
+                    <div className="pt-3 pb-1 border-t border-slate-100">
+                      <p className="px-3.5 text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+                        Client Tools
+                      </p>
+                    </div>
 
                     <Link
                       to="/track"
                       onClick={() => setOpen(false)}
-                      className="block rounded-xl px-3.5 py-2.5 text-sm font-bold text-slate-900 hover:bg-slate-100"
+                      className="block rounded-xl px-3.5 py-2 text-xs font-medium text-slate-800 hover:bg-slate-100"
                     >
-                      Track Active Intake
+                      Track Active Application
                     </Link>
-                  </div>
+                    <Link
+                      to="/book"
+                      onClick={() => setOpen(false)}
+                      className="block rounded-xl px-3.5 py-2 text-xs font-medium text-slate-800 hover:bg-slate-100"
+                    >
+                      Schedule Specialist Call
+                    </Link>
+                    <Link
+                      to="/auth/login"
+                      onClick={() => setOpen(false)}
+                      className="block rounded-xl px-3.5 py-2 text-xs font-medium text-slate-800 hover:bg-slate-100"
+                    >
+                      Client Portal Sign In
+                    </Link>
 
-                  <div className="pt-3 border-t border-slate-100 space-y-2">
-                    <Button asChild className="w-full h-11 bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm rounded-xl">
-                      <Link to="/book" onClick={() => setOpen(false)}>
-                        Schedule Visit / Call
-                      </Link>
-                    </Button>
+                    {/* Sister Divisions */}
+                    <div className="pt-3 border-t border-slate-100">
+                      <p className="px-3.5 text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+                        Other Divisions
+                      </p>
+                      <div className="mt-1 space-y-1">
+                        <a
+                          href={getDomainUrl("software")}
+                          className="flex items-center justify-between rounded-xl px-3.5 py-2 text-xs font-semibold text-indigo-600 hover:bg-indigo-50"
+                        >
+                          <span>Custom Software &amp; AI</span>
+                          <ExternalLink className="h-3 w-3" />
+                        </a>
+                        <a
+                          href={getDomainUrl("marketing")}
+                          className="flex items-center justify-between rounded-xl px-3.5 py-2 text-xs font-semibold text-rose-600 hover:bg-rose-50"
+                        >
+                          <span>Digital Marketing &amp; SEO</span>
+                          <ExternalLink className="h-3 w-3" />
+                        </a>
+                      </div>
+                    </div>
                   </div>
+                )}
+
+                <div className="pt-2">
+                  <Button
+                    asChild
+                    className={`w-full h-10 font-semibold text-xs rounded-full cursor-pointer ${
+                      isSoftware
+                        ? "bg-white text-black hover:bg-slate-200 shadow-md"
+                        : "bg-blue-600 hover:bg-blue-700 text-white"
+                    }`}
+                  >
+                    {isSoftware ? (
+                      <a href="#intake-form" onClick={() => setOpen(false)}>
+                        Start Project Intake <ArrowRight className="h-3 w-3 ml-1" />
+                      </a>
+                    ) : (
+                      <Link
+                        to="/passport/$service"
+                        params={{ service: "passport-renewal" }}
+                        onClick={() => setOpen(false)}
+                      >
+                        Start Passport Intake
+                      </Link>
+                    )}
+                  </Button>
                 </div>
-              </SheetContent>
-            </Sheet>
-          </div>
+              </div>
+            </SheetContent>
+          </Sheet>
         </div>
       </div>
     </header>

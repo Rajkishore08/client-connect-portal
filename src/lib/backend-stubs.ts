@@ -329,7 +329,11 @@ export async function exportLeadsToExcel() {
  * The single place where the real LLM call will live.
  * TODO: replace with a streaming call to the AI gateway.
  */
-export async function sendChatMessage(message: string, history: { role: string; text: string }[]) {
+export async function sendChatMessage(
+  message: string,
+  history: { role: string; text: string }[],
+  vertical?: string
+) {
   const trimmed = message.trim();
   if (!trimmed) return "Please enter a valid message.";
 
@@ -337,7 +341,7 @@ export async function sendChatMessage(message: string, history: { role: string; 
     const res = await fetch("/api/chat", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ message: trimmed, history }),
+      body: JSON.stringify({ message: trimmed, history, vertical }),
     });
 
     if (res.ok) {

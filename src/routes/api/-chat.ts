@@ -85,14 +85,40 @@ export const APIRoute = createAPIFileRoute("/api/chat")({
         text.startsWith("good morning") ||
         text.startsWith("good afternoon")
       ) {
-        responseText = `Hello! I am the **One World Solutions AI Concierge**.
+        const clientVertical = body.vertical || "passport";
+        if (clientVertical === "software") {
+          responseText = `Hello! I am the **One World Software & AI Architecture Specialist**.
 
-I can assist you across all our main divisions:
-1. **Web Development & Custom Software** (React, Next.js, AI Agents, SaaS, Mobile Apps)
-2. **Digital Marketing & Growth** (Technical SEO, Google/Meta PPC Ads, CRO Funnels)
-3. **Passport & Consular Services** (24-Hour Emergency Rush, Renewals, OCI & Surrender)
+I can assist your engineering and growth requirements:
+1. **Enterprise SaaS & Web App Development** (React 19, Next.js, Node, PostgreSQL)
+2. **Autonomous AI Agents & RAG Vector Search** (OpenAI, Gemini API, Pinecone)
+3. **WhatsApp Workflow Automation Engine** (CRM sync & 24/7 client qualifying)
+4. **100% Master Source Code & IP Ownership**
 
-How can I assist your business or travel needs today?`;
+What technical vision or software platform are you looking to architect?`;
+        } else if (clientVertical === "marketing") {
+          responseText = `Hello! I am the **One World Growth & Digital Marketing Strategist**.
+
+I can assist your business with:
+1. **Technical SEO & High-Intent Rankings** (Nationwide & Local Chicago visibility)
+2. **High-ROI Google Ads & Meta PPC Campaigns** (Negative keyword filters & ROAS audits)
+3. **Conversion Rate Optimization (CRO)** (Heatmaps, A/B testing & intake funnels)
+
+Would you like a complimentary audit of your current search rankings or ad campaigns?`;
+        } else {
+          responseText = `Hello! I am the **One World Solutions Passport & Consular Concierge**.
+
+I can assist your travel documentation and rush processing:
+1. **Expedited International Passport Renewal** (Adult & Minor, 24-Hour Emergency Rush)
+2. **OCI Application & Renewal** (Overseas Citizenship of India)
+3. **Passport Surrender / Renunciation Certificate** (Mandatory post-naturalization compliance)
+4. **Emergency Travel Pass** (Departures within 24–48 hours)
+5. **Consular Pre-Audit** (Photo dimensions, notary annexures, zero-rejection guarantee)
+
+*(For our engineering divisions, visit [software.oneworldsolutionsusa.com](https://software.oneworldsolutionsusa.com) or [marketing.oneworldsolutionsusa.com](https://marketing.oneworldsolutionsusa.com))*
+
+Are you renewing a passport, applying for an OCI card, or needing an emergency rush today?`;
+        }
       }
       // Case C: Web Development — AI Agents & RAG Vector Engine
       else if (text.includes("ai agent") || text.includes("rag") || text.includes("vector") || text.includes("llm") || text.includes("bot")) {

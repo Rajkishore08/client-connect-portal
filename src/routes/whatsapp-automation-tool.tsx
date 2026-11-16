@@ -20,6 +20,7 @@ import {
 import { useState } from "react";
 
 import { TrustBanner } from "@/components/site/SiteFooter";
+import { DarkHeroVideoBackground } from "@/components/site/DarkHeroVideoBackground";
 import { UniversalServiceIntakeForm } from "@/components/site/UniversalServiceIntakeForm";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { Badge } from "@/components/ui/badge";
@@ -101,32 +102,10 @@ const USE_CASE_CATEGORIES = [
     items: [
       {
         title: "Appointment Scheduling & Dispatch",
-        desc: "Book, confirm, and reschedule service appointments via WhatsApp and sync with field service systems.",
+        desc: "Enable clients to book and modify service appointments while keeping technician calendars synchronized.",
       },
       {
-        title: "Technician Updates & Proof of Service",
-        desc: "Collect job photos, signatures, and completion updates that sync to backend systems automatically.",
-      },
-    ],
-  },
-  {
-    category: "FINANCE & PROCUREMENT",
-    items: [
-      {
-        title: "Invoice & Payment Communication",
-        desc: "Send invoices, payment links, and reminders through WhatsApp with system-backed status updates.",
-      },
-      {
-        title: "Approval Workflows",
-        desc: "Enable managers to approve or reject requests directly from WhatsApp, triggering backend actions instantly.",
-      },
-    ],
-  },
-  {
-    category: "SUPPLY CHAIN & PARTNER COMMUNICATION",
-    items: [
-      {
-        title: "Order & Shipment Updates",
+        title: "Order Tracking & Alerts",
         desc: "Share order confirmations, shipment tracking, and exception alerts with partners and customers.",
       },
       {
@@ -241,319 +220,327 @@ function WhatsAppAutomationPage() {
   };
 
   return (
-    <main className="mx-auto max-w-7xl px-4 sm:px-6 pt-24 sm:pt-32 pb-16 space-y-16 sm:space-y-24">
-      {/* 1. Hero Section */}
-      <section className="text-center max-w-4xl mx-auto space-y-6">
-        <div className="inline-flex items-center gap-2 rounded-full border border-blue-500/30 bg-blue-500/10 px-4 py-1.5 text-xs font-bold text-blue-700">
-          <MessageCircle className="h-4 w-4 fill-blue-600 text-white" />
-          ENTERPRISE WHATSAPP AUTOMATION SOFTWARE
-        </div>
+    <div className="bg-[#000000] text-white min-h-screen relative overflow-hidden font-sans">
+      {/* Looping Dot-Matrix Earth Video Background */}
+      <DarkHeroVideoBackground
+        className="h-[100dvh] max-h-[920px]"
+        overlayOpacity="from-black/60 via-black/25 to-[#000000]"
+      />
 
-        <h1 className="text-4xl font-black sm:text-6xl text-slate-900 tracking-tight leading-none">
-          WhatsApp Automation Tool —{" "}
-          <span className="bg-gradient-to-r from-blue-600 via-indigo-600 to-blue-800 bg-clip-text text-transparent">
-            AI Workflows &amp; Instant CRM Sync
-          </span>
-        </h1>
+      <main className="mx-auto max-w-7xl px-4 sm:px-6 pt-24 sm:pt-32 pb-16 space-y-16 sm:space-y-24 relative z-10">
+        {/* 1. Hero Section */}
+        <section className="text-center max-w-4xl mx-auto space-y-6">
+          <div className="inline-flex items-center gap-2 rounded-full border border-purple-500/30 bg-purple-950/60 px-4 py-1.5 text-xs font-bold text-purple-300 backdrop-blur-xl shadow-lg">
+            <MessageCircle className="h-4 w-4 fill-purple-400 text-purple-950" />
+            ENTERPRISE WHATSAPP AUTOMATION SOFTWARE
+          </div>
 
-        <p className="text-lg sm:text-xl text-slate-600 leading-relaxed font-medium">
-          WhatsApp is no longer just a chat channel. With AI and smart integrations, it becomes your primary interface for triggering workflows, closing deals, and completing transactions from one conversation.
-        </p>
+          <h1 className="text-4xl font-black sm:text-6xl text-white tracking-tight leading-none">
+            WhatsApp Automation Tool —{" "}
+            <span className="bg-gradient-to-r from-blue-400 via-indigo-300 to-purple-400 bg-clip-text text-transparent">
+              AI Workflows &amp; Instant CRM Sync
+            </span>
+          </h1>
 
-        <div className="pt-4 flex flex-wrap items-center justify-center gap-4">
-          <a
-            href="#intake-form"
-            className="inline-flex items-center gap-2 px-8 py-4 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-sm shadow-xl shadow-blue-600/25 transition-transform active:scale-95"
-          >
-            Get Started <ArrowRight className="h-4 w-4" />
-          </a>
-          <Link
-            to="/book"
-            className="inline-flex items-center gap-2 px-8 py-4 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white font-extrabold text-sm shadow-md transition-transform active:scale-95"
-          >
-            Book Strategy Call ↗
-          </Link>
-        </div>
-      </section>
-
-      {/* 1.5 Partnership & Flexible Engagement Models */}
-      <section className="pt-4">
-        <EngagementModels />
-      </section>
-
-      {/* 2. AI Chat Interactive Demo Section */}
-      <section className="rounded-3xl border border-slate-200 bg-gradient-to-b from-slate-900 via-slate-950 to-slate-900 text-white p-6 sm:p-10 shadow-2xl space-y-8">
-        <div className="text-center max-w-2xl mx-auto space-y-3">
-          <Badge className="bg-blue-500/20 text-blue-300 border-blue-500/30 px-3 py-1 font-mono text-xs uppercase">
-            AI CHAT DEMO
-          </Badge>
-          <h2 className="text-3xl font-black sm:text-4xl text-white">Driving Innovation Through Intelligent AI-Powered Solutions</h2>
-          <p className="text-xs sm:text-sm text-slate-300 font-medium">
-            Experience the power of AI-driven conversations that understand context, resolve issues instantly, and adapt to customer needs in real-time.
+          <p className="text-lg sm:text-xl text-slate-300 leading-relaxed font-medium">
+            WhatsApp is no longer just a chat channel. With AI and smart integrations, it becomes your primary interface for triggering workflows, closing deals, and completing transactions from one conversation.
           </p>
 
-          <div className="flex justify-center items-center gap-6 pt-2 text-xs font-bold text-blue-400">
-            <span className="flex items-center gap-1.5"><Sparkles className="h-4 w-4 text-blue-400" /> Real-time chat</span>
-            <span className="flex items-center gap-1.5"><Bot className="h-4 w-4 text-blue-400" /> Human-like flow</span>
-            <span className="flex items-center gap-1.5"><Zap className="h-4 w-4 text-blue-400" /> Analytics</span>
-          </div>
-        </div>
-
-        <div className="max-w-xl mx-auto rounded-2xl bg-slate-900/90 border border-slate-800 p-4 sm:p-6 space-y-4 shadow-inner">
-          <div className="space-y-3 max-h-72 overflow-y-auto pr-2">
-            {interactiveMessages.map((msg, idx) => (
-              <div key={idx} className={`flex items-start gap-2.5 ${msg.role === "user" ? "justify-end" : "justify-start"}`}>
-                {msg.role === "ai" && (
-                  <div className="h-7 w-7 rounded-full bg-blue-600 text-white grid place-items-center shrink-0 font-bold text-xs">
-                    AI
-                  </div>
-                )}
-                <div
-                  className={`rounded-2xl px-4 py-2.5 text-xs sm:text-sm max-w-[85%] ${
-                    msg.role === "user" ? "bg-blue-600 text-white font-medium" : "bg-slate-800 text-slate-200"
-                  }`}
-                >
-                  {msg.text}
-                </div>
-                {msg.role === "user" && (
-                  <div className="h-7 w-7 rounded-full bg-slate-700 text-white grid place-items-center shrink-0 font-bold text-xs">
-                    U
-                  </div>
-                )}
-              </div>
-            ))}
-          </div>
-
-          <form onSubmit={handleDemoSubmit} className="flex gap-2 pt-2">
-            <input
-              type="text"
-              value={inputVal}
-              onChange={(e) => setInputVal(e.target.value)}
-              placeholder="Type a message..."
-              className="flex-1 rounded-xl bg-slate-800 border border-slate-700 px-4 py-2.5 text-xs text-white placeholder:text-slate-500 focus:outline-none focus:border-blue-500"
-            />
-            <Button type="submit" className="bg-blue-600 hover:bg-blue-700 text-white rounded-xl px-4">
-              <Send className="h-4 w-4" />
-            </Button>
-          </form>
-        </div>
-      </section>
-
-      {/* 3. Use Cases Section */}
-      <section className="space-y-10">
-        <div className="text-center max-w-3xl mx-auto space-y-3">
-          <Badge variant="outline" className="text-xs font-bold text-blue-600 border-blue-300 px-3.5 py-1">
-            USE CASES
-          </Badge>
-          <h2 className="text-3xl font-black sm:text-5xl text-slate-900 tracking-tight">
-            WhatsApp Automation for Every Business
-          </h2>
-          <p className="text-sm sm:text-base text-slate-600 font-medium">
-            From lead qualification to invoice delivery — explore what's possible when WhatsApp meets AI automation.
-          </p>
-
-          <div className="inline-flex rounded-xl bg-slate-100 p-1 border border-slate-200 pt-1 mt-3">
-            <button
-              type="button"
-              onClick={() => setTab("b2b")}
-              className={`px-5 py-1.5 rounded-lg text-xs font-extrabold transition-all ${
-                tab === "b2b" ? "bg-blue-600 text-white shadow-sm" : "text-slate-600 hover:text-slate-900"
-              }`}
+          <div className="pt-4 flex flex-wrap items-center justify-center gap-4">
+            <a
+              href="#intake-form"
+              className="inline-flex items-center gap-2 px-8 py-4 rounded-full bg-white hover:bg-slate-200 text-black font-extrabold text-sm shadow-xl shadow-purple-950/40 transition-transform active:scale-95"
             >
-              B2B Use Cases
-            </button>
-            <button
-              type="button"
-              onClick={() => setTab("b2c")}
-              className={`px-5 py-1.5 rounded-lg text-xs font-extrabold transition-all ${
-                tab === "b2c" ? "bg-blue-600 text-white shadow-sm" : "text-slate-600 hover:text-slate-900"
-              }`}
+              Get Started <ArrowRight className="h-4 w-4" />
+            </a>
+            <Link
+              to="/book"
+              className="inline-flex items-center gap-2 px-8 py-4 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 text-white font-extrabold text-sm backdrop-blur-xl transition-transform active:scale-95"
             >
-              B2C Use Cases
-            </button>
+              Book Strategy Call ↗
+            </Link>
           </div>
-        </div>
+        </section>
 
-        <div className="space-y-8">
-          {USE_CASE_CATEGORIES.map((cat) => (
-            <div key={cat.category} className="space-y-4">
-              <h3 className="text-xs font-mono font-black uppercase tracking-wider text-blue-700 bg-blue-50 border border-blue-200 px-4 py-1.5 rounded-xl inline-block">
-                {cat.category}
-              </h3>
-              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                {cat.items.map((item) => (
+        {/* 1.5 Partnership & Flexible Engagement Models */}
+        <section className="pt-4">
+          <EngagementModels />
+        </section>
+
+        {/* 2. AI Chat Interactive Demo Section */}
+        <section className="rounded-3xl border border-white/10 bg-[#0d0d12]/90 text-white p-6 sm:p-10 shadow-2xl space-y-8 backdrop-blur-xl">
+          <div className="text-center max-w-2xl mx-auto space-y-3">
+            <Badge className="bg-purple-950/80 text-purple-300 border-purple-500/30 px-3 py-1 font-mono text-xs uppercase">
+              AI CHAT DEMO
+            </Badge>
+            <h2 className="text-3xl font-black sm:text-4xl text-white">Driving Innovation Through Intelligent AI-Powered Solutions</h2>
+            <p className="text-xs sm:text-sm text-slate-300 font-medium">
+              Experience the power of AI-driven conversations that understand context, resolve issues instantly, and adapt to customer needs in real-time.
+            </p>
+
+            <div className="flex justify-center items-center gap-6 pt-2 text-xs font-bold text-purple-400">
+              <span className="flex items-center gap-1.5"><Sparkles className="h-4 w-4 text-purple-400" /> Real-time chat</span>
+              <span className="flex items-center gap-1.5"><Bot className="h-4 w-4 text-purple-400" /> Human-like flow</span>
+              <span className="flex items-center gap-1.5"><Zap className="h-4 w-4 text-purple-400" /> Analytics</span>
+            </div>
+          </div>
+
+          <div className="max-w-xl mx-auto rounded-2xl bg-black/60 border border-white/10 p-4 sm:p-6 space-y-4 shadow-inner">
+            <div className="space-y-3 max-h-72 overflow-y-auto pr-2">
+              {interactiveMessages.map((msg, idx) => (
+                <div key={idx} className={`flex items-start gap-2.5 ${msg.role === "user" ? "justify-end" : "justify-start"}`}>
+                  {msg.role === "ai" && (
+                    <div className="h-7 w-7 rounded-full bg-purple-600 text-white grid place-items-center shrink-0 font-bold text-xs">
+                      AI
+                    </div>
+                  )}
                   <div
-                    key={item.title}
-                    className="p-6 rounded-2xl bg-white border border-slate-200/90 shadow-xs hover:border-blue-400 hover:shadow-md transition-all space-y-2 group"
+                    className={`rounded-2xl px-4 py-2.5 text-xs sm:text-sm max-w-[85%] ${
+                      msg.role === "user" ? "bg-purple-600 text-white font-medium" : "bg-white/10 text-slate-200"
+                    }`}
                   >
-                    <h4 className="text-base font-extrabold text-slate-900 group-hover:text-blue-600 transition-colors">
-                      {item.title}
-                    </h4>
-                    <p className="text-xs text-slate-600 leading-relaxed font-medium">{item.desc}</p>
+                    {msg.text}
                   </div>
-                ))}
+                  {msg.role === "user" && (
+                    <div className="h-7 w-7 rounded-full bg-slate-700 text-white grid place-items-center shrink-0 font-bold text-xs">
+                      U
+                    </div>
+                  )}
+                </div>
+              ))}
+            </div>
+
+            <form onSubmit={handleDemoSubmit} className="flex gap-2 pt-2">
+              <input
+                type="text"
+                value={inputVal}
+                onChange={(e) => setInputVal(e.target.value)}
+                placeholder="Type a message..."
+                className="flex-1 rounded-xl bg-white/[0.05] border border-white/15 px-4 py-2.5 text-xs text-white placeholder:text-slate-500 focus:outline-none focus:border-purple-400"
+              />
+              <Button type="submit" className="bg-white text-black hover:bg-slate-200 rounded-xl px-4">
+                <Send className="h-4 w-4" />
+              </Button>
+            </form>
+          </div>
+        </section>
+
+        {/* 3. Use Cases Section */}
+        <section className="space-y-10">
+          <div className="text-center max-w-3xl mx-auto space-y-3">
+            <Badge variant="outline" className="text-xs font-bold text-purple-300 border-purple-500/30 bg-purple-950/40 px-3.5 py-1">
+              USE CASES
+            </Badge>
+            <h2 className="text-3xl font-black sm:text-5xl text-white tracking-tight">
+              WhatsApp Automation for Every Business
+            </h2>
+            <p className="text-sm sm:text-base text-slate-400 font-medium">
+              From lead qualification to invoice delivery — explore what's possible when WhatsApp meets AI automation.
+            </p>
+
+            <div className="inline-flex rounded-xl bg-black/60 p-1 border border-white/10 pt-1 mt-3">
+              <button
+                type="button"
+                onClick={() => setTab("b2b")}
+                className={`px-5 py-1.5 rounded-lg text-xs font-extrabold transition-all cursor-pointer ${
+                  tab === "b2b" ? "bg-white text-black shadow-sm" : "text-slate-400 hover:text-white"
+                }`}
+              >
+                B2B Use Cases
+              </button>
+              <button
+                type="button"
+                onClick={() => setTab("b2c")}
+                className={`px-5 py-1.5 rounded-lg text-xs font-extrabold transition-all cursor-pointer ${
+                  tab === "b2c" ? "bg-white text-black shadow-sm" : "text-slate-400 hover:text-white"
+                }`}
+              >
+                B2C Use Cases
+              </button>
+            </div>
+          </div>
+
+          <div className="space-y-8">
+            {USE_CASE_CATEGORIES.map((cat) => (
+              <div key={cat.category} className="space-y-4">
+                <h3 className="text-xs font-mono font-black uppercase tracking-wider text-purple-300 bg-purple-950/60 border border-purple-500/30 px-4 py-1.5 rounded-xl inline-block">
+                  {cat.category}
+                </h3>
+                <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                  {cat.items.map((item) => (
+                    <div
+                      key={item.title}
+                      className="p-6 rounded-2xl bg-[#0d0d12]/90 border border-white/10 shadow-xl hover:border-purple-500/40 hover:shadow-2xl transition-all space-y-2 group backdrop-blur-xl"
+                    >
+                      <h4 className="text-base font-extrabold text-white group-hover:text-purple-300 transition-colors">
+                        {item.title}
+                      </h4>
+                      <p className="text-xs text-slate-400 leading-relaxed font-medium">{item.desc}</p>
+                    </div>
+                  ))}
+                </div>
               </div>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {/* 4. Why Choose Us Section */}
-      <section className="rounded-3xl bg-white text-slate-900 p-8 sm:p-12 space-y-8 border border-slate-200/90 shadow-sm">
-        <div className="text-center max-w-3xl mx-auto space-y-3">
-          <Badge variant="outline" className="text-xs font-bold text-blue-600 border-blue-300 px-3.5 py-1 uppercase">
-            WHY CHOOSE US
-          </Badge>
-          <h2 className="text-3xl font-black sm:text-4xl text-slate-900">What This Enables for Your Business</h2>
-        </div>
-
-        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {VALUE_PROPOSITIONS.map((vp, idx) => (
-            <div key={idx} className="p-6 rounded-2xl bg-slate-50 border border-slate-200/90 space-y-2 hover:border-blue-400 transition-colors">
-              <div className="h-8 w-8 rounded-lg bg-blue-600 text-white grid place-items-center font-mono font-bold text-xs mb-3 shadow-xs">
-                0{idx + 1}
-              </div>
-              <h4 className="text-base font-extrabold text-slate-900">{vp.title}</h4>
-              <p className="text-xs text-slate-600 leading-relaxed font-medium">{vp.desc}</p>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {/* 5. Smarter Business Operations */}
-      <section className="space-y-8 max-w-5xl mx-auto">
-        <div className="text-center space-y-3 max-w-3xl mx-auto">
-          <Badge variant="outline" className="text-xs font-bold text-blue-600 border-blue-300 px-3.5 py-1">
-            SMARTER BUSINESS OPERATIONS
-          </Badge>
-          <h2 className="text-3xl font-black sm:text-4xl text-slate-900">
-            Intelligent WhatsApp Workflow Automation for Modern Businesses
-          </h2>
-        </div>
-
-        <div className="grid gap-6 sm:grid-cols-2">
-          {SMARTER_OPERATIONS.map((op) => (
-            <div key={op.title} className="p-6 rounded-2xl bg-white border border-slate-200/90 shadow-xs flex items-start gap-4">
-              <CheckCircle2 className="h-6 w-6 text-blue-600 shrink-0 mt-0.5" />
-              <div>
-                <h4 className="text-base font-extrabold text-slate-900">{op.title}</h4>
-                <p className="text-xs text-slate-600 mt-1 leading-relaxed">{op.desc}</p>
-              </div>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {/* 6. Process Roadmap */}
-      <section className="space-y-8">
-        <div className="text-center max-w-3xl mx-auto space-y-3">
-          <Badge variant="outline" className="text-xs font-bold text-blue-600 border-blue-300 px-3.5 py-1">
-            PROCESS
-          </Badge>
-          <h2 className="text-3xl font-black sm:text-4xl text-slate-900">How We Deliver Solutions</h2>
-          <p className="text-xs sm:text-sm text-slate-600 font-medium">
-            Our implementation process ensures secure integration, efficient workflows, and seamless communication across your business systems.
-          </p>
-        </div>
-
-        <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-3">
-          {IMPLEMENTATION_STEPS.map((step) => (
-            <div key={step.num} className="p-4 rounded-2xl bg-white border border-slate-200/90 text-center space-y-2 shadow-2xs hover:border-blue-400 transition-colors">
-              <span className="font-mono text-xs font-black text-blue-600 bg-blue-50 px-2.5 py-0.5 rounded-md border border-blue-200">
-                {step.num}
-              </span>
-              <p className="text-xs font-extrabold text-slate-900 leading-snug">{step.title}</p>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {/* 7. Why W2S Solutions Enterprise Features */}
-      <section className="rounded-3xl bg-white text-slate-900 p-8 sm:p-12 space-y-8 border border-slate-200/90 shadow-sm">
-        <div className="max-w-3xl space-y-3">
-          <Badge variant="outline" className="text-xs font-bold text-blue-600 border-blue-300 px-3.5 py-1 uppercase">
-            WHY W2S SOLUTIONS &amp; ONE WORLD
-          </Badge>
-          <h2 className="text-3xl font-black sm:text-4xl text-slate-900">Built for Enterprise-Grade WhatsApp Automation</h2>
-          <p className="text-xs sm:text-sm text-slate-600 font-medium">
-            We don’t just connect WhatsApp. We engineer enterprise-grade, AI-driven workflows behind every conversation.
-          </p>
-        </div>
-
-        <div className="grid gap-4 sm:grid-cols-2">
-          {WHY_US_FEATURES.map((feat, i) => (
-            <div key={i} className="flex items-start gap-3 p-4 rounded-xl bg-slate-50 border border-slate-200/90 text-xs text-slate-700 font-semibold">
-              <CheckCircle2 className="h-5 w-5 text-blue-600 shrink-0 mt-0.5" />
-              <span>{feat}</span>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {/* 8. Integration Tools */}
-      <section className="text-center space-y-8 max-w-4xl mx-auto">
-        <div className="space-y-3">
-          <Badge variant="outline" className="text-xs font-bold text-blue-600 border-blue-300 px-3.5 py-1">
-            OUR INTEGRATION TOOLS
-          </Badge>
-          <h2 className="text-3xl font-black sm:text-4xl text-slate-900">Smarter Conversations. Connected Workflows.</h2>
-          <p className="text-xs sm:text-sm text-slate-600 font-medium">
-            Streamline customer interactions and business operations with WhatsApp-powered automation that connects seamlessly with your existing systems and workflows.
-          </p>
-        </div>
-
-        <div className="flex flex-wrap justify-center gap-3">
-          {INTEGRATION_TOOLS.map((tool) => (
-            <div key={tool} className="px-5 py-3 rounded-2xl bg-white border border-slate-200/90 text-slate-900 font-extrabold text-xs shadow-xs hover:border-blue-400 transition-colors">
-              {tool}
-            </div>
-          ))}
-        </div>
-
-        <div className="pt-2">
-          <a
-            href="#intake-form"
-            className="inline-flex items-center gap-2 px-8 py-3.5 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-xs shadow-lg shadow-blue-600/20 transition-transform active:scale-95"
-          >
-            Connect Now <ArrowRight className="h-4 w-4" />
-          </a>
-        </div>
-      </section>
-
-      {/* 9. FAQs */}
-      <section className="space-y-6 max-w-4xl mx-auto">
-        <div className="text-center space-y-2">
-          <Badge variant="outline" className="text-xs font-bold text-blue-600 border-blue-300 px-3 py-1">
-            FREQUENTLY ASKED QUESTIONS
-          </Badge>
-          <h2 className="text-2xl font-black text-slate-900 sm:text-3xl">Everything You Want to Know Explained Clearly</h2>
-        </div>
-
-        <div className="rounded-3xl border border-slate-200/90 bg-white p-6 sm:p-8 shadow-sm">
-          <Accordion type="single" collapsible className="w-full space-y-4">
-            {FAQS.map((faq, i) => (
-              <AccordionItem key={faq.q} value={`faq-${i}`} className="border-b border-slate-100 last:border-none pb-3">
-                <AccordionTrigger className="text-left font-extrabold text-slate-900 hover:text-blue-600 text-sm sm:text-base">
-                  <span className="flex items-center gap-2">
-                    <HelpCircle className="h-4 w-4 text-blue-500 shrink-0" />
-                    {faq.q}
-                  </span>
-                </AccordionTrigger>
-                <AccordionContent className="text-xs sm:text-sm text-slate-600 leading-relaxed pl-6 pt-2">
-                  {faq.a}
-                </AccordionContent>
-              </AccordionItem>
             ))}
-          </Accordion>
-        </div>
-      </section>
+          </div>
+        </section>
 
-      {/* 10. Intake Form */}
-      <section id="intake-form" className="scroll-mt-24">
-        <UniversalServiceIntakeForm category="web-development" />
-      </section>
+        {/* 4. Why Choose Us Section */}
+        <section className="rounded-3xl bg-[#0d0d12]/90 text-white p-8 sm:p-12 space-y-8 border border-white/10 shadow-2xl backdrop-blur-xl">
+          <div className="text-center max-w-3xl mx-auto space-y-3">
+            <Badge variant="outline" className="text-xs font-bold text-purple-300 border-purple-500/30 bg-purple-950/40 px-3.5 py-1 uppercase">
+              WHY CHOOSE US
+            </Badge>
+            <h2 className="text-3xl font-black sm:text-4xl text-white">What This Enables for Your Business</h2>
+          </div>
 
-      <TrustBanner />
-    </main>
+          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {VALUE_PROPOSITIONS.map((vp, idx) => (
+              <div key={idx} className="p-6 rounded-2xl bg-white/[0.03] border border-white/10 space-y-2 hover:border-purple-500/40 transition-colors">
+                <div className="h-8 w-8 rounded-lg bg-purple-600 text-white grid place-items-center font-mono font-bold text-xs mb-3 shadow-xs">
+                  0{idx + 1}
+                </div>
+                <h4 className="text-base font-extrabold text-white">{vp.title}</h4>
+                <p className="text-xs text-slate-400 leading-relaxed font-medium">{vp.desc}</p>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        {/* 5. Smarter Business Operations */}
+        <section className="space-y-8 max-w-5xl mx-auto">
+          <div className="text-center space-y-3 max-w-3xl mx-auto">
+            <Badge variant="outline" className="text-xs font-bold text-purple-300 border-purple-500/30 bg-purple-950/40 px-3.5 py-1">
+              SMARTER BUSINESS OPERATIONS
+            </Badge>
+            <h2 className="text-3xl font-black sm:text-4xl text-white">
+              Intelligent WhatsApp Workflow Automation for Modern Businesses
+            </h2>
+          </div>
+
+          <div className="grid gap-6 sm:grid-cols-2">
+            {SMARTER_OPERATIONS.map((op) => (
+              <div key={op.title} className="p-6 rounded-2xl bg-[#0d0d12]/90 border border-white/10 shadow-xl flex items-start gap-4 backdrop-blur-xl hover:border-purple-500/40 transition-colors">
+                <CheckCircle2 className="h-6 w-6 text-purple-400 shrink-0 mt-0.5" />
+                <div>
+                  <h4 className="text-base font-extrabold text-white">{op.title}</h4>
+                  <p className="text-xs text-slate-400 mt-1 leading-relaxed">{op.desc}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        {/* 6. Process Roadmap */}
+        <section className="space-y-8">
+          <div className="text-center max-w-3xl mx-auto space-y-3">
+            <Badge variant="outline" className="text-xs font-bold text-purple-300 border-purple-500/30 bg-purple-950/40 px-3.5 py-1">
+              PROCESS
+            </Badge>
+            <h2 className="text-3xl font-black sm:text-4xl text-white">How We Deliver Solutions</h2>
+            <p className="text-xs sm:text-sm text-slate-400 font-medium">
+              Our implementation process ensures secure integration, efficient workflows, and seamless communication across your business systems.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-3">
+            {IMPLEMENTATION_STEPS.map((step) => (
+              <div key={step.num} className="p-4 rounded-2xl bg-[#0d0d12]/90 border border-white/10 text-center space-y-2 shadow-xl hover:border-purple-500/40 transition-colors backdrop-blur-xl">
+                <span className="font-mono text-xs font-black text-purple-300 bg-purple-950/60 px-2.5 py-0.5 rounded-md border border-purple-500/30">
+                  {step.num}
+                </span>
+                <p className="text-xs font-extrabold text-white leading-snug">{step.title}</p>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        {/* 7. Why Enterprise Features */}
+        <section className="rounded-3xl bg-[#0d0d12]/90 text-white p-8 sm:p-12 space-y-8 border border-white/10 shadow-2xl backdrop-blur-xl">
+          <div className="max-w-3xl space-y-3">
+            <Badge variant="outline" className="text-xs font-bold text-purple-300 border-purple-500/30 bg-purple-950/40 px-3.5 py-1 uppercase">
+              ENTERPRISE-GRADE ARCHITECTURE
+            </Badge>
+            <h2 className="text-3xl font-black sm:text-4xl text-white">Built for Enterprise-Grade WhatsApp Automation</h2>
+            <p className="text-xs sm:text-sm text-slate-400 font-medium">
+              We don’t just connect WhatsApp. We engineer enterprise-grade, AI-driven workflows behind every conversation.
+            </p>
+          </div>
+
+          <div className="grid gap-4 sm:grid-cols-2">
+            {WHY_US_FEATURES.map((feat, i) => (
+              <div key={i} className="flex items-start gap-3 p-4 rounded-xl bg-white/[0.03] border border-white/10 text-xs text-slate-300 font-semibold hover:border-purple-500/30 transition-colors">
+                <CheckCircle2 className="h-5 w-5 text-purple-400 shrink-0 mt-0.5" />
+                <span>{feat}</span>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        {/* 8. Integration Tools */}
+        <section className="text-center space-y-8 max-w-4xl mx-auto">
+          <div className="space-y-3">
+            <Badge variant="outline" className="text-xs font-bold text-purple-300 border-purple-500/30 bg-purple-950/40 px-3 py-1">
+              OUR INTEGRATION TOOLS
+            </Badge>
+            <h2 className="text-3xl font-black sm:text-4xl text-white">Smarter Conversations. Connected Workflows.</h2>
+            <p className="text-xs sm:text-sm text-slate-400 font-medium">
+              Streamline customer interactions and business operations with WhatsApp-powered automation that connects seamlessly with your existing systems and workflows.
+            </p>
+          </div>
+
+          <div className="flex flex-wrap justify-center gap-3">
+            {INTEGRATION_TOOLS.map((tool) => (
+              <div key={tool} className="px-5 py-3 rounded-2xl bg-[#0d0d12]/90 border border-white/10 text-white font-extrabold text-xs shadow-xl hover:border-purple-500/40 transition-colors backdrop-blur-xl">
+                {tool}
+              </div>
+            ))}
+          </div>
+
+          <div className="pt-2">
+            <a
+              href="#intake-form"
+              className="inline-flex items-center gap-2 px-8 py-3.5 rounded-full bg-white text-black hover:bg-slate-200 font-extrabold text-xs shadow-lg shadow-purple-950/40 transition-transform active:scale-95"
+            >
+              Connect Now <ArrowRight className="h-4 w-4" />
+            </a>
+          </div>
+        </section>
+
+        {/* 9. FAQs */}
+        <section className="space-y-6 max-w-4xl mx-auto">
+          <div className="text-center space-y-2">
+            <Badge variant="outline" className="text-xs font-bold text-purple-300 border-purple-500/30 bg-purple-950/40 px-3 py-1">
+              FREQUENTLY ASKED QUESTIONS
+            </Badge>
+            <h2 className="text-2xl font-black text-white sm:text-3xl">Everything You Want to Know Explained Clearly</h2>
+          </div>
+
+          <div className="rounded-3xl border border-white/10 bg-[#0d0d12]/90 p-6 sm:p-8 shadow-2xl backdrop-blur-xl">
+            <Accordion type="single" collapsible className="w-full space-y-4">
+              {FAQS.map((faq, i) => (
+                <AccordionItem key={faq.q} value={`faq-${i}`} className="border-b border-white/10 last:border-none pb-3">
+                  <AccordionTrigger className="text-left font-extrabold text-white hover:text-purple-300 text-sm sm:text-base">
+                    <span className="flex items-center gap-2">
+                      <HelpCircle className="h-4 w-4 text-purple-400 shrink-0" />
+                      {faq.q}
+                    </span>
+                  </AccordionTrigger>
+                  <AccordionContent className="text-xs sm:text-sm text-slate-300 leading-relaxed pl-6 pt-2">
+                    {faq.a}
+                  </AccordionContent>
+                </AccordionItem>
+              ))}
+            </Accordion>
+          </div>
+        </section>
+
+        {/* 10. Intake Form */}
+        <section id="intake-form" className="scroll-mt-24">
+          <UniversalServiceIntakeForm category="web-development" />
+        </section>
+
+        <TrustBanner className="bg-[#0d0d10]/90 border border-white/10 text-white" />
+      </main>
+    </div>
   );
 }

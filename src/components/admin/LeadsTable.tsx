@@ -229,6 +229,7 @@ export function LeadsTable({ initialView = "pipeline" }: { initialView?: "pipeli
   const [leads, setLeads] = useState<Lead[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
+  const [verticalFilter, setVerticalFilter] = useState<"all" | "passport" | "software" | "marketing">("all");
   const [category, setCategory] = useState("all");
   const [statusFilter, setStatusFilter] = useState<string>("all");
   const [page, setPage] = useState(1);
@@ -349,13 +350,23 @@ export function LeadsTable({ initialView = "pipeline" }: { initialView?: "pipeli
         [l.name, l.email, l.phone, l.service, l.reference].some((v) =>
           v.toLowerCase().includes(q)
         );
+
+      const catLower = (l.category || "").toLowerCase();
+      const matchesVertical =
+        verticalFilter === "all" ||
+        l.vertical === verticalFilter ||
+        (verticalFilter === "software" && (catLower.includes("web") || catLower.includes("software") || catLower.includes("ai"))) ||
+        (verticalFilter === "marketing" && (catLower.includes("marketing") || catLower.includes("seo") || catLower.includes("ppc"))) ||
+        (verticalFilter === "passport" && (catLower.includes("passport") || catLower.includes("oci") || catLower.includes("surrender") || catLower.includes("visa")));
+
       return (
         matchesQuery &&
+        matchesVertical &&
         (category === "all" || l.category === category) &&
         (statusFilter === "all" || l.status === statusFilter)
       );
     });
-  }, [leads, search, category, statusFilter]);
+  }, [leads, search, verticalFilter, category, statusFilter]);
 
   const pageCount = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
   const current = Math.min(page, pageCount);
@@ -815,6 +826,69 @@ export function LeadsTable({ initialView = "pipeline" }: { initialView?: "pipeli
             ) : null}
           </button>
         ))}
+      </div>
+
+      {/* Subdomain / Vertical Filter Tabs */}
+      <div className="flex flex-wrap items-center gap-2 p-1.5 rounded-2xl bg-slate-100/80 border border-slate-200">
+        <span className="text-[10px] font-black uppercase tracking-wider text-slate-500 px-2.5">
+          Domain Scope:
+        </span>
+        <button
+          type="button"
+          onClick={() => {
+            setVerticalFilter("all");
+            setPage(1);
+          }}
+          className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+            verticalFilter === "all"
+              ? "bg-white text-slate-900 shadow-xs border border-slate-200"
+              : "text-slate-600 hover:text-slate-900 hover:bg-white/50"
+          }`}
+        >
+          All Domains
+        </button>
+        <button
+          type="button"
+          onClick={() => {
+            setVerticalFilter("passport");
+            setPage(1);
+          }}
+          className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 ${
+            verticalFilter === "passport"
+              ? "bg-blue-600 text-white shadow-xs"
+              : "text-slate-600 hover:text-slate-900 hover:bg-white/50"
+          }`}
+        >
+          <span>oneworldsolutionsusa.com (Passport)</span>
+        </button>
+        <button
+          type="button"
+          onClick={() => {
+            setVerticalFilter("software");
+            setPage(1);
+          }}
+          className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 ${
+            verticalFilter === "software"
+              ? "bg-indigo-600 text-white shadow-xs"
+              : "text-slate-600 hover:text-slate-900 hover:bg-white/50"
+          }`}
+        >
+          <span>software.oneworldsolutionsusa.com</span>
+        </button>
+        <button
+          type="button"
+          onClick={() => {
+            setVerticalFilter("marketing");
+            setPage(1);
+          }}
+          className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 ${
+            verticalFilter === "marketing"
+              ? "bg-rose-600 text-white shadow-xs"
+              : "text-slate-600 hover:text-slate-900 hover:bg-white/50"
+          }`}
+        >
+          <span>marketing.oneworldsolutionsusa.com</span>
+        </button>
       </div>
 
       {/* Search & Filter Toolbar */}

@@ -116,7 +116,7 @@ export function Testimonials() {
             CLIENT SUCCESS STORIES
           </Badge>
           <h2 className="text-2xl sm:text-4xl font-extrabold text-foreground tracking-tight font-display">
-            Trusted by 2,500+ Clients &amp; Businesses
+            Client Experiences &amp; Direct Case Reviews
           </h2>
           <p className="text-xs sm:text-sm text-muted-foreground font-normal leading-relaxed">
             Side-by-side client reviews from Chicago and nationwide across our 3 specialized divisions.

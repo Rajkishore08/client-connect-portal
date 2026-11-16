@@ -5,6 +5,7 @@ import { cn } from "@/lib/utils";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { useVertical } from "@/lib/subdomain-context";
 
 export interface CapabilityItem {
   id: string;
@@ -92,6 +93,8 @@ export function InteractiveCapabilitiesGallery({
   const fallbackItem = DEFAULT_CAPABILITIES[0]!;
   const activeItem: CapabilityItem = items[activeIdx] ?? items[0] ?? fallbackItem;
 
+  const { isSoftware } = useVertical();
+
   const handleExploreClick = (e: React.MouseEvent, item: CapabilityItem) => {
     if (item.link.startsWith("#") || item.deliverables) {
       e.preventDefault();
@@ -104,32 +107,71 @@ export function InteractiveCapabilitiesGallery({
       <div className="grid gap-8 lg:grid-cols-[1fr_1.4fr] lg:items-center">
         <div className="space-y-6">
           <div>
-            <span className="inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary-soft px-3.5 py-1 text-xs font-bold uppercase tracking-wider text-primary">
+            <span
+              className={cn(
+                "inline-flex items-center gap-2 rounded-full px-3.5 py-1 text-xs font-bold uppercase tracking-wider",
+                isSoftware
+                  ? "border border-purple-500/30 bg-purple-950/60 text-purple-300"
+                  : "border border-primary/30 bg-primary-soft text-primary"
+              )}
+            >
               <Sparkles className="h-3.5 w-3.5" />
               {badgeText}
             </span>
 
-            <h2 className="mt-4 text-3xl font-black leading-tight tracking-tight sm:text-4xl text-foreground font-display">
+            <h2
+              className={cn(
+                "mt-3 text-2xl font-bold leading-tight tracking-tight sm:text-3xl",
+                isSoftware ? "text-white" : "text-foreground"
+              )}
+            >
               {mainHeading}
             </h2>
 
-            <p className="mt-3 text-sm leading-relaxed text-muted-foreground sm:text-base">
+            <p
+              className={cn(
+                "mt-2 text-xs sm:text-sm leading-relaxed",
+                isSoftware ? "text-slate-300" : "text-muted-foreground"
+              )}
+            >
               {mainSubheading}
             </p>
           </div>
 
-          <div className="rounded-2xl border border-border/90 bg-muted/40 p-6 backdrop-blur-md transition-all duration-300 shadow-xs">
+          <div
+            className={cn(
+              "rounded-3xl p-6 backdrop-blur-xl transition-all duration-300 shadow-xl",
+              isSoftware
+                ? "border border-white/10 bg-[#0d0d12]/90"
+                : "rounded-2xl border border-border/90 bg-muted/40 shadow-xs"
+            )}
+          >
             <div className="flex items-center justify-between gap-2">
-              <div className="flex items-center gap-2 font-bold text-primary text-base">
-                <Layers className="h-4.5 w-4.5 shrink-0" />
+              <div
+                className={cn(
+                  "flex items-center gap-2 font-bold text-base",
+                  isSoftware ? "text-white" : "text-primary"
+                )}
+              >
+                <Layers className={cn("h-4.5 w-4.5 shrink-0", isSoftware ? "text-purple-400" : "text-primary")} />
                 <span className="truncate">{activeItem.title}</span>
               </div>
-              <span className="text-xs font-mono font-bold text-muted-foreground">
+              <span
+                className={cn(
+                  "text-xs font-mono font-bold",
+                  isSoftware ? "text-purple-400" : "text-muted-foreground"
+                )}
+              >
                 {activeItem.id} / {String(items.length).padStart(2, "0")}
               </span>
             </div>
 
-            <p className="mt-3 text-xs leading-relaxed text-foreground/80 sm:text-sm">
+            <p
+              className={cn(
+                "mt-3 text-xs leading-relaxed sm:text-sm",
+                isSoftware ? "text-slate-300" : "text-foreground/80"
+              )}
+            >
               {activeItem.description}
             </p>
 
@@ -137,7 +179,12 @@ export function InteractiveCapabilitiesGallery({
               {activeItem.link.startsWith("/") && !activeItem.deliverables ? (
                 <Link
                   to={activeItem.link}
-                  className="inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-xs sm:text-sm font-bold text-primary-foreground transition-all hover:bg-primary/90 hover:scale-[1.02] active:scale-[0.98] shadow-md shadow-primary/20"
+                  className={cn(
+                    "inline-flex items-center gap-2 rounded-xl px-5 py-2.5 text-xs sm:text-sm font-bold transition-all shadow-md",
+                    isSoftware
+                      ? "bg-white text-black hover:bg-slate-200 shadow-purple-950/40"
+                      : "bg-primary text-primary-foreground hover:bg-primary/90 shadow-primary/20"
+                  )}
                 >
                   Explore Service Details <ArrowRight className="h-4 w-4" />
                 </Link>
@@ -145,7 +192,12 @@ export function InteractiveCapabilitiesGallery({
                 <button
                   type="button"
                   onClick={(e) => handleExploreClick(e, activeItem)}
-                  className="inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-xs sm:text-sm font-bold text-primary-foreground transition-all hover:bg-primary/90 hover:scale-[1.02] active:scale-[0.98] shadow-md shadow-primary/20 cursor-pointer"
+                  className={cn(
+                    "inline-flex items-center gap-2 rounded-xl px-5 py-2.5 text-xs sm:text-sm font-bold transition-all shadow-md cursor-pointer",
+                    isSoftware
+                      ? "bg-white text-black hover:bg-slate-200 shadow-purple-950/40"
+                      : "bg-primary text-primary-foreground hover:bg-primary/90 shadow-primary/20"
+                  )}
                 >
                   Explore Service Details <ArrowRight className="h-4 w-4" />
                 </button>
@@ -165,8 +217,12 @@ export function InteractiveCapabilitiesGallery({
                 className={cn(
                   "relative h-full cursor-pointer overflow-hidden rounded-2xl transition-all duration-500 ease-out select-none",
                   isActive
-                    ? "flex-[3.5] border-2 border-primary shadow-[0_4px_25px_rgba(9,117,138,0.3)]"
-                    : "flex-1 border border-border/80 bg-muted/60 opacity-85 hover:opacity-100 hover:border-primary/50"
+                    ? isSoftware
+                      ? "flex-[3.5] border-2 border-purple-500 shadow-[0_4px_30px_rgba(168,85,247,0.4)]"
+                      : "flex-[3.5] border-2 border-primary shadow-[0_4px_25px_rgba(9,117,138,0.3)]"
+                    : isSoftware
+                      ? "flex-1 border border-white/10 bg-white/5 opacity-80 hover:opacity-100 hover:border-purple-400/50"
+                      : "flex-1 border border-border/80 bg-muted/60 opacity-85 hover:opacity-100 hover:border-primary/50"
                 )}
               >
                 <img
@@ -194,7 +250,12 @@ export function InteractiveCapabilitiesGallery({
                 {isActive ? (
                   <div className="absolute inset-x-0 bottom-0 p-5 sm:p-6 text-white animate-fadeIn">
                     {item.tag && (
-                      <span className="mb-2 inline-block rounded-md bg-primary px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-primary-foreground shadow-xs">
+                      <span
+                        className={cn(
+                          "mb-2 inline-block rounded-md px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider shadow-xs",
+                          isSoftware ? "bg-purple-600 text-white" : "bg-primary text-primary-foreground"
+                        )}
+                      >
                         {item.tag}
                       </span>
                     )}
@@ -204,7 +265,10 @@ export function InteractiveCapabilitiesGallery({
                     {item.link.startsWith("/") && !item.deliverables ? (
                       <Link
                         to={item.link}
-                        className="mt-3 inline-flex items-center gap-1.5 text-xs font-bold text-blue-300 hover:underline"
+                        className={cn(
+                          "mt-3 inline-flex items-center gap-1.5 text-xs font-bold hover:underline",
+                          isSoftware ? "text-purple-300" : "text-blue-300"
+                        )}
                       >
                         Explore Service Details <ArrowRight className="h-3.5 w-3.5" />
                       </Link>
@@ -215,7 +279,10 @@ export function InteractiveCapabilitiesGallery({
                           e.stopPropagation();
                           handleExploreClick(e, item);
                         }}
-                        className="mt-3 inline-flex items-center gap-1.5 text-xs font-bold text-blue-300 hover:underline cursor-pointer"
+                        className={cn(
+                          "mt-3 inline-flex items-center gap-1.5 text-xs font-bold hover:underline cursor-pointer",
+                          isSoftware ? "text-purple-300" : "text-blue-300"
+                        )}
                       >
                         Explore Service Details <ArrowRight className="h-3.5 w-3.5" />
                       </button>
@@ -236,10 +303,29 @@ export function InteractiveCapabilitiesGallery({
 
       {selectedModalItem && (
         <Dialog open={!!selectedModalItem} onOpenChange={() => setSelectedModalItem(null)}>
-          <DialogContent className="max-w-2xl w-[95vw] p-0 overflow-hidden border border-slate-200 bg-white shadow-2xl rounded-3xl z-[200]">
-            <div className="bg-slate-900 text-white p-6 relative overflow-hidden flex items-center justify-between border-b border-slate-800">
+          <DialogContent
+            className={cn(
+              "max-w-2xl w-[95vw] p-0 overflow-hidden shadow-2xl rounded-3xl z-[200]",
+              isSoftware
+                ? "border border-white/15 bg-[#0d0d12] text-white"
+                : "border border-slate-200 bg-white text-slate-900"
+            )}
+          >
+            <div
+              className={cn(
+                "p-6 relative overflow-hidden flex items-center justify-between border-b",
+                isSoftware ? "bg-black/80 text-white border-white/10" : "bg-slate-900 text-white border-slate-800"
+              )}
+            >
               <div className="flex items-center gap-3">
-                <div className="h-10 w-10 rounded-2xl bg-blue-600/20 text-blue-400 grid place-items-center shrink-0 border border-blue-500/30">
+                <div
+                  className={cn(
+                    "h-10 w-10 rounded-2xl grid place-items-center shrink-0 border",
+                    isSoftware
+                      ? "bg-purple-950/60 text-purple-300 border-purple-500/40"
+                      : "bg-blue-600/20 text-blue-400 border-blue-500/30"
+                  )}
+                >
                   <Code2 className="h-5 w-5" />
                 </div>
                 <div>
@@ -254,25 +340,50 @@ export function InteractiveCapabilitiesGallery({
               <button
                 type="button"
                 onClick={() => setSelectedModalItem(null)}
-                className="h-8 w-8 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-300 grid place-items-center cursor-pointer"
+                className="h-8 w-8 rounded-full bg-white/10 hover:bg-white/20 text-slate-300 grid place-items-center cursor-pointer"
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
 
-            <div className="p-6 max-h-[75vh] overflow-y-auto space-y-6 text-xs text-slate-700">
-              <div className="p-4 rounded-2xl bg-blue-50/60 border border-blue-200/80 space-y-2">
-                <Badge variant="outline" className="bg-blue-100 text-blue-700 border-blue-300 font-bold text-[10px] uppercase">
-                  OVERVIEW & SCOPE
+            <div
+              className={cn(
+                "p-6 max-h-[75vh] overflow-y-auto space-y-6 text-xs",
+                isSoftware ? "text-slate-300" : "text-slate-700"
+              )}
+            >
+              <div
+                className={cn(
+                  "p-4 rounded-2xl space-y-2 border",
+                  isSoftware
+                    ? "bg-purple-950/30 border-purple-500/30 text-purple-200"
+                    : "bg-blue-50/60 border-blue-200/80 text-slate-700"
+                )}
+              >
+                <Badge
+                  variant="outline"
+                  className={cn(
+                    "font-bold text-[10px] uppercase",
+                    isSoftware
+                      ? "bg-purple-950 text-purple-300 border-purple-400/50"
+                      : "bg-blue-100 text-blue-700 border-blue-300"
+                  )}
+                >
+                  OVERVIEW &amp; SCOPE
                 </Badge>
-                <p className="text-xs text-slate-700 leading-relaxed font-medium">
+                <p className="text-xs leading-relaxed font-medium">
                   {selectedModalItem.description}
                 </p>
               </div>
 
               <div className="space-y-3">
-                <h4 className="text-sm font-extrabold text-slate-900 flex items-center gap-2 font-display">
-                  <CheckCircle2 className="h-4 w-4 text-blue-600" /> Key Deliverables & Technical Capabilities
+                <h4
+                  className={cn(
+                    "text-sm font-extrabold flex items-center gap-2 font-display",
+                    isSoftware ? "text-white" : "text-slate-900"
+                  )}
+                >
+                  <CheckCircle2 className={cn("h-4 w-4", isSoftware ? "text-purple-400" : "text-blue-600")} /> Key Deliverables &amp; Technical Capabilities
                 </h4>
                 <div className="grid gap-2 sm:grid-cols-2">
                   {(selectedModalItem.deliverables || [
@@ -283,8 +394,16 @@ export function InteractiveCapabilitiesGallery({
                     "Security audit & SSL encryption",
                     "Cloud deployment & staging preview",
                   ]).map((item, i) => (
-                    <div key={i} className="flex items-center gap-2 p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-800">
-                      <span className="h-1.5 w-1.5 rounded-full bg-blue-600 shrink-0" />
+                    <div
+                      key={i}
+                      className={cn(
+                        "flex items-center gap-2 p-2.5 rounded-xl border text-xs font-semibold",
+                        isSoftware
+                          ? "bg-white/[0.04] border-white/10 text-slate-200"
+                          : "bg-slate-50 border-slate-200 text-slate-800"
+                      )}
+                    >
+                      <span className={cn("h-1.5 w-1.5 rounded-full shrink-0", isSoftware ? "bg-purple-400" : "bg-blue-600")} />
                       {item}
                     </div>
                   ))}
@@ -292,8 +411,13 @@ export function InteractiveCapabilitiesGallery({
               </div>
 
               <div className="space-y-3">
-                <h4 className="text-sm font-extrabold text-slate-900 flex items-center gap-2 font-display">
-                  <Zap className="h-4 w-4 text-blue-600" /> Step-by-Step Delivery Roadmap
+                <h4
+                  className={cn(
+                    "text-sm font-extrabold flex items-center gap-2 font-display",
+                    isSoftware ? "text-white" : "text-slate-900"
+                  )}
+                >
+                  <Zap className={cn("h-4 w-4", isSoftware ? "text-purple-400" : "text-blue-600")} /> Step-by-Step Delivery Roadmap
                 </h4>
                 <div className="space-y-2.5">
                   {(selectedModalItem.processSteps || [
@@ -302,23 +426,41 @@ export function InteractiveCapabilitiesGallery({
                     { step: "Step 3", title: "Agile Development Sprint", desc: "Full-stack coding, database setup, API webhooks, and automated testing." },
                     { step: "Step 4", title: "QA Audit & Production Launch", desc: "Vercel/AWS staging deployment, performance optimization, and handover." },
                   ]).map((proc, idx) => (
-                    <div key={idx} className="p-3 rounded-2xl bg-slate-50 border border-slate-200 flex items-start gap-3">
-                      <span className="px-2 py-0.5 rounded-md bg-blue-600 text-white font-extrabold text-[10px] shrink-0">
+                    <div
+                      key={idx}
+                      className={cn(
+                        "p-3 rounded-2xl border flex items-start gap-3",
+                        isSoftware
+                          ? "bg-white/[0.04] border-white/10 text-slate-300"
+                          : "bg-slate-50 border-slate-200"
+                      )}
+                    >
+                      <span
+                        className={cn(
+                          "px-2 py-0.5 rounded-md font-extrabold text-[10px] shrink-0 text-white",
+                          isSoftware ? "bg-purple-600" : "bg-blue-600"
+                        )}
+                      >
                         {proc.step}
                       </span>
                       <div>
-                        <p className="font-extrabold text-slate-900 text-xs">{proc.title}</p>
-                        <p className="text-[11px] text-slate-500 font-medium leading-relaxed mt-0.5">{proc.desc}</p>
+                        <p className={cn("font-extrabold text-xs", isSoftware ? "text-white" : "text-slate-900")}>{proc.title}</p>
+                        <p className="text-[11px] text-slate-400 font-medium leading-relaxed mt-0.5">{proc.desc}</p>
                       </div>
                     </div>
                   ))}
                 </div>
               </div>
 
-              <div className="pt-4 border-t border-slate-200 flex flex-col sm:flex-row items-center gap-3">
+              <div className={cn("pt-4 border-t flex flex-col sm:flex-row items-center gap-3", isSoftware ? "border-white/10" : "border-slate-200")}>
                 <Button
                   asChild
-                  className="w-full sm:flex-1 h-12 bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-xs rounded-xl shadow-md cursor-pointer"
+                  className={cn(
+                    "w-full sm:flex-1 h-12 font-extrabold text-xs rounded-xl shadow-md cursor-pointer",
+                    isSoftware
+                      ? "bg-white text-black hover:bg-slate-200"
+                      : "bg-blue-600 hover:bg-blue-700 text-white"
+                  )}
                   onClick={() => setSelectedModalItem(null)}
                 >
                   <Link to="/book">
@@ -328,7 +470,12 @@ export function InteractiveCapabilitiesGallery({
 
                 <Button
                   variant="outline"
-                  className="w-full sm:flex-1 h-12 bg-slate-100 hover:bg-slate-200 text-slate-900 font-extrabold text-xs rounded-xl border-slate-300 cursor-pointer"
+                  className={cn(
+                    "w-full sm:flex-1 h-12 font-extrabold text-xs rounded-xl cursor-pointer",
+                    isSoftware
+                      ? "bg-white/10 hover:bg-white/20 text-white border-white/20"
+                      : "bg-slate-100 hover:bg-slate-200 text-slate-900 border-slate-300"
+                  )}
                   onClick={() => {
                     setSelectedModalItem(null);
                     const intakeEl = document.getElementById("intake-form");

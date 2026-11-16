@@ -94,6 +94,7 @@ export async function saveIntakeToSupabase(payload: Record<string, any>) {
       {
         user_id: user?.id || null,
         user_email: user?.email || payload["email"] || null,
+        vertical: payload["vertical"] || "passport",
         service_category: payload["category"] || "general",
         service_title: payload["serviceTitle"] || payload["serviceType"] || "Intake Service",
         applicant_name: payload["applicantName"] || payload["fullName"] || "Client",
@@ -127,6 +128,7 @@ export async function saveConsultationToSupabase(booking: Record<string, any>) {
         client_name: booking["name"] || "Client",
         email: booking["email"] || user?.email || null,
         phone: booking["phone"] || null,
+        vertical: booking["vertical"] || "passport",
         date: booking["date"] || null,
         time_slot: booking["timeSlot"] || null,
         topic: booking["topic"] || "Consultation Call",

@@ -306,6 +306,7 @@ export interface Lead {
   email: string;
   phone: string;
   category: string;
+  vertical?: "passport" | "software" | "marketing";
   service: string;
   source: LeadSource;
   status: LeadStatus;

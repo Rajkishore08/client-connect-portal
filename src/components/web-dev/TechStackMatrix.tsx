@@ -205,29 +205,29 @@ export function TechStackMatrix() {
   const allTechItems = Object.values(ADVANCED_TECH_STACK).flat();
 
   return (
-    <section className="rounded-3xl bg-white text-slate-900 p-8 sm:p-12 space-y-8 border border-slate-200/90 shadow-sm relative overflow-hidden">
+    <section className="rounded-3xl bg-[#0d0d12]/90 text-white p-8 sm:p-12 space-y-8 border border-white/10 shadow-2xl relative overflow-hidden backdrop-blur-xl">
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
-        <div className="space-y-2">
-          <Badge variant="outline" className="text-xs font-bold text-blue-600 border-blue-300 px-3 py-1">
+        <div className="space-y-2.5">
+          <Badge variant="outline" className="text-xs font-semibold text-purple-300 border-purple-500/30 bg-purple-950/40 px-3 py-0.5">
             ENGINEERING PROFICIENCY
           </Badge>
-          <h2 className="text-3xl font-black text-slate-900 sm:text-4xl tracking-tight">
+          <h2 className="text-2xl sm:text-3xl font-bold text-white tracking-tight">
             Enterprise Technology Stack
           </h2>
-          <p className="text-xs sm:text-sm text-slate-600 max-w-xl">
+          <p className="text-xs sm:text-sm text-slate-400 max-w-xl font-normal">
             Our engineers build with battle-tested open-source frameworks, edge databases, and robust language ecosystems designed for scale.
           </p>
         </div>
 
         {/* Tab Selector Buttons */}
-        <div className="flex items-center gap-1.5 overflow-x-auto bg-slate-100 p-1.5 rounded-2xl border border-slate-200">
+        <div className="flex items-center gap-1.5 overflow-x-auto bg-black/60 p-1.5 rounded-2xl border border-white/10">
           {(Object.keys(ADVANCED_TECH_STACK) as Array<keyof typeof ADVANCED_TECH_STACK>).map((cat) => (
             <button
               key={cat}
               type="button"
               onClick={() => setActiveTechTab(cat as any)}
               className={`px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
-                activeTechTab === cat ? "bg-[#0F52FF] text-white shadow-md" : "text-slate-600 hover:text-slate-900"
+                activeTechTab === cat ? "bg-white text-black shadow-md font-extrabold" : "text-slate-400 hover:text-white"
               }`}
             >
               {cat}
@@ -237,17 +237,17 @@ export function TechStackMatrix() {
       </div>
 
       {/* Auto-Scrollable Hero-Style Infinite Marquee Card Track */}
-      <div className="relative w-full overflow-hidden rounded-2xl bg-slate-900 p-4 border border-slate-800 shadow-xl">
-        <div className="absolute left-0 top-0 bottom-0 w-12 bg-gradient-to-r from-slate-900 to-transparent z-10 pointer-events-none"></div>
-        <div className="absolute right-0 top-0 bottom-0 w-12 bg-gradient-to-l from-slate-900 to-transparent z-10 pointer-events-none"></div>
+      <div className="relative w-full overflow-hidden rounded-2xl bg-black/80 p-4 border border-white/10 shadow-xl">
+        <div className="absolute left-0 top-0 bottom-0 w-12 bg-gradient-to-r from-black to-transparent z-10 pointer-events-none"></div>
+        <div className="absolute right-0 top-0 bottom-0 w-12 bg-gradient-to-l from-black to-transparent z-10 pointer-events-none"></div>
 
         <div className="animate-marquee flex items-center gap-4">
           {[...allTechItems, ...allTechItems].map((tech, idx) => (
             <div
               key={`${tech.name}-${idx}`}
-              className="flex items-center gap-3 px-4 py-2.5 rounded-xl bg-slate-800/90 border border-slate-700/80 shrink-0 hover:bg-slate-800 hover:border-blue-500 transition-all cursor-pointer group"
+              className="flex items-center gap-3 px-4 py-2.5 rounded-xl bg-white/[0.04] border border-white/10 shrink-0 hover:bg-white/[0.08] hover:border-purple-500/50 transition-all cursor-pointer group"
             >
-              <div className="h-8 w-8 rounded-lg bg-slate-900 border border-slate-700 p-1.5 grid place-items-center shrink-0">
+              <div className="h-8 w-8 rounded-lg bg-black/60 border border-white/10 p-1.5 grid place-items-center shrink-0">
                 <img
                   src={tech.logo}
                   alt={tech.name}
@@ -259,7 +259,7 @@ export function TechStackMatrix() {
                 />
               </div>
               <div>
-                <p className="text-xs font-bold text-white group-hover:text-blue-400 transition-colors whitespace-nowrap">
+                <p className="text-xs font-bold text-white group-hover:text-purple-300 transition-colors whitespace-nowrap">
                   {tech.name}
                 </p>
                 <p className="text-[10px] font-medium text-slate-400 whitespace-nowrap">{tech.badge}</p>
@@ -274,11 +274,11 @@ export function TechStackMatrix() {
         {ADVANCED_TECH_STACK[activeTechTab]?.map((tech) => (
           <div
             key={tech.name}
-            className="group p-5 rounded-2xl bg-slate-50/80 border border-slate-200/90 hover:border-blue-400 hover:bg-white hover:shadow-md transition-all duration-200 space-y-3 flex flex-col justify-between"
+            className="group p-5 rounded-2xl bg-white/[0.03] border border-white/10 hover:border-purple-500/50 hover:bg-white/[0.06] hover:shadow-lg transition-all duration-200 space-y-3 flex flex-col justify-between"
           >
             <div className="space-y-3">
               <div className="flex items-center justify-between gap-2">
-                <div className="h-11 w-11 rounded-xl bg-white border border-slate-200/80 p-2 shadow-2xs grid place-items-center shrink-0 group-hover:scale-105 transition-transform">
+                <div className="h-11 w-11 rounded-xl bg-white/10 border border-white/10 p-2 shadow-2xs grid place-items-center shrink-0 group-hover:scale-105 transition-transform">
                   <img
                     src={tech.logo}
                     alt={tech.name}
@@ -295,14 +295,14 @@ export function TechStackMatrix() {
               </div>
 
               <div>
-                <h3 className="text-sm font-extrabold text-slate-900 group-hover:text-blue-600 transition-colors">
+                <h3 className="text-sm font-extrabold text-white group-hover:text-purple-300 transition-colors">
                   {tech.name}
                 </h3>
                 <p className="text-[11px] font-bold text-slate-400">{tech.category}</p>
               </div>
             </div>
 
-            <p className="text-[11px] leading-relaxed text-slate-600 pt-2 border-t border-slate-200/60 font-medium">
+            <p className="text-[11px] leading-relaxed text-slate-400 pt-2 border-t border-white/10 font-medium">
               {tech.description}
             </p>
           </div>
@@ -310,36 +310,36 @@ export function TechStackMatrix() {
       </div>
 
       {/* Live Architecture & SLA Metrics Banner */}
-      <div className="pt-4 border-t border-slate-200/80 grid grid-cols-2 sm:grid-cols-4 gap-4">
-        <div className="p-4 rounded-2xl bg-blue-50/60 border border-blue-100 flex items-center gap-3">
-          <Zap className="h-5 w-5 text-blue-600 shrink-0" />
+      <div className="pt-4 border-t border-white/10 grid grid-cols-2 sm:grid-cols-4 gap-4">
+        <div className="p-4 rounded-2xl bg-purple-950/30 border border-purple-500/20 flex items-center gap-3">
+          <Zap className="h-5 w-5 text-purple-400 shrink-0" />
           <div>
-            <p className="text-xs font-black text-slate-900">&lt;45ms</p>
-            <p className="text-[10px] text-slate-500 font-medium">Global Edge Latency</p>
+            <p className="text-xs font-black text-white">&lt;45ms</p>
+            <p className="text-[10px] text-slate-400 font-medium">Global Edge Latency</p>
           </div>
         </div>
 
-        <div className="p-4 rounded-2xl bg-emerald-50/60 border border-emerald-100 flex items-center gap-3">
-          <ShieldCheck className="h-5 w-5 text-emerald-600 shrink-0" />
+        <div className="p-4 rounded-2xl bg-emerald-950/30 border border-emerald-500/20 flex items-center gap-3">
+          <ShieldCheck className="h-5 w-5 text-emerald-400 shrink-0" />
           <div>
-            <p className="text-xs font-black text-slate-900">SOC2 Type II</p>
-            <p className="text-[10px] text-slate-500 font-medium">Security Compliant</p>
+            <p className="text-xs font-black text-white">SOC2 Type II</p>
+            <p className="text-[10px] text-slate-400 font-medium">Security Compliant</p>
           </div>
         </div>
 
-        <div className="p-4 rounded-2xl bg-indigo-50/60 border border-indigo-100 flex items-center gap-3">
-          <Server className="h-5 w-5 text-indigo-600 shrink-0" />
+        <div className="p-4 rounded-2xl bg-blue-950/30 border border-blue-500/20 flex items-center gap-3">
+          <Server className="h-5 w-5 text-blue-400 shrink-0" />
           <div>
-            <p className="text-xs font-black text-slate-900">99.99% SLA</p>
-            <p className="text-[10px] text-slate-500 font-medium">Cloud Uptime Guarantee</p>
+            <p className="text-xs font-black text-white">99.99% SLA</p>
+            <p className="text-[10px] text-slate-400 font-medium">Cloud Uptime Guarantee</p>
           </div>
         </div>
 
-        <div className="p-4 rounded-2xl bg-purple-50/60 border border-purple-100 flex items-center gap-3">
-          <Lock className="h-5 w-5 text-purple-600 shrink-0" />
+        <div className="p-4 rounded-2xl bg-purple-950/30 border border-purple-500/20 flex items-center gap-3">
+          <Lock className="h-5 w-5 text-purple-400 shrink-0" />
           <div>
-            <p className="text-xs font-black text-slate-900">AES-256</p>
-            <p className="text-[10px] text-slate-500 font-medium">End-to-End Encryption</p>
+            <p className="text-xs font-black text-white">AES-256</p>
+            <p className="text-[10px] text-slate-400 font-medium">End-to-End Encryption</p>
           </div>
         </div>
       </div>

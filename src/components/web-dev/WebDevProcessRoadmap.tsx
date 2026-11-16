@@ -42,15 +42,15 @@ export const ROADMAP = [
 
 export function WebDevProcessRoadmap() {
   return (
-    <section className="rounded-3xl bg-white text-slate-900 p-8 sm:p-12 space-y-8 border border-slate-200/90 shadow-sm">
+    <section className="rounded-3xl bg-[#0d0d12]/90 text-white p-8 sm:p-12 space-y-8 border border-white/10 shadow-2xl backdrop-blur-xl">
       <div className="text-center max-w-2xl mx-auto space-y-3">
-        <Badge variant="outline" className="text-xs font-bold text-blue-600 border-blue-300 px-3 py-1">
+        <Badge variant="outline" className="text-xs font-bold text-purple-300 border-purple-500/30 bg-purple-950/40 px-3 py-1">
           DEVELOPMENT ROADMAP
         </Badge>
-        <h2 className="text-3xl font-black text-slate-900 sm:text-4xl tracking-tight">
+        <h2 className="text-3xl font-black text-white sm:text-4xl tracking-tight">
           Our 6-Step Development Process
         </h2>
-        <p className="text-xs sm:text-sm text-slate-600">
+        <p className="text-xs sm:text-sm text-slate-400">
           From initial strategy formulation to production launch, we maintain complete transparency and rigorous quality checks.
         </p>
       </div>
@@ -59,15 +59,15 @@ export function WebDevProcessRoadmap() {
         {ROADMAP.map((step) => {
           const Icon = step.icon;
           return (
-            <div key={step.step} className="p-6 rounded-2xl bg-slate-50 border border-slate-200/90 space-y-3">
+            <div key={step.step} className="p-6 rounded-2xl bg-white/[0.03] border border-white/10 space-y-3 hover:border-purple-500/40 hover:bg-white/[0.06] transition-all">
               <div className="flex items-center justify-between">
-                <span className="text-2xl font-black text-blue-600 font-mono">{step.step}</span>
-                <div className="h-9 w-9 rounded-xl bg-blue-100 text-blue-700 grid place-items-center">
+                <span className="text-2xl font-black text-purple-400 font-mono">{step.step}</span>
+                <div className="h-9 w-9 rounded-xl bg-purple-950/80 text-purple-300 border border-purple-500/30 grid place-items-center">
                   <Icon className="h-4.5 w-4.5" />
                 </div>
               </div>
-              <h3 className="text-base font-extrabold text-slate-900">{step.title}</h3>
-              <p className="text-xs leading-relaxed text-slate-600 font-normal">{step.desc}</p>
+              <h3 className="text-base font-extrabold text-white">{step.title}</h3>
+              <p className="text-xs leading-relaxed text-slate-400 font-normal">{step.desc}</p>
             </div>
           );
         })}

@@ -13,6 +13,19 @@ function mapSupabaseRowToLead(row: Record<string, any>): Lead {
   const category = row["category"] || "General Enquiry";
   const rawStatus = row["status"] || "New";
 
+  // Derive or extract vertical
+  let vertical: "passport" | "software" | "marketing" = "passport";
+  if (row["vertical"]) {
+    vertical = row["vertical"];
+  } else {
+    const catLower = category.toLowerCase();
+    if (catLower.includes("web") || catLower.includes("software") || catLower.includes("ai")) {
+      vertical = "software";
+    } else if (catLower.includes("marketing") || catLower.includes("seo") || catLower.includes("ppc")) {
+      vertical = "marketing";
+    }
+  }
+
   // Map legacy status strings to active pipeline status
   let status: LeadStatus = "New";
   if (rawStatus === "Contacted") status = "In Contact";
@@ -34,6 +47,7 @@ function mapSupabaseRowToLead(row: Record<string, any>): Lead {
     email: row["email"] || "",
     phone: row["phone"] || "",
     category: category,
+    vertical: vertical,
     service: row["service"] || "Service Intake",
     source: (row["source"] as any) || "Form",
     status: status,
@@ -147,6 +161,13 @@ export async function createLeadInSupabase(lead: Lead): Promise<boolean> {
         email: lead.email,
         phone: lead.phone,
         category: lead.category,
+        vertical:
+          lead.vertical ||
+          (lead.category.toLowerCase().includes("web") || lead.category.toLowerCase().includes("software")
+            ? "software"
+            : lead.category.toLowerCase().includes("marketing")
+              ? "marketing"
+              : "passport"),
         service: lead.service,
         source: lead.source,
         status: lead.status,

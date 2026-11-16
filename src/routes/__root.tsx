@@ -7,6 +7,7 @@ import {
   useRouterState,
   HeadContent,
   Scripts,
+  type ErrorComponentProps,
 } from "@tanstack/react-router";
 import { useEffect, type ReactNode } from "react";
 import { Analytics } from "@vercel/analytics/react";
@@ -19,6 +20,7 @@ import { SiteFooter } from "@/components/site/SiteFooter";
 import { SiteHeader } from "@/components/site/SiteHeader";
 import { Toaster } from "@/components/ui/sonner";
 import { AuthProvider } from "@/lib/auth-context";
+import { SubdomainProvider, useVertical } from "@/lib/subdomain-context";
 
 import appCss from "../styles.css?url";
 
@@ -44,7 +46,7 @@ function NotFoundComponent() {
   );
 }
 
-function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
+function ErrorComponent({ error, reset }: ErrorComponentProps) {
   console.error(error);
   const router = useRouter();
 
@@ -122,7 +124,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { rel: "stylesheet", href: appCss },
       {
         rel: "stylesheet",
-        href: "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap",
+        href: "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap",
       },
       { rel: "icon", href: "https://www.oneworldsolutionsusa.com/favicon-symbol.png", type: "image/png", sizes: "192x192" },
       { rel: "icon", href: "https://www.oneworldsolutionsusa.com/logo-square.png", type: "image/png", sizes: "512x512" },
@@ -320,28 +322,46 @@ function RootComponent() {
           localStorage.setItem("ows_db_last_ping", String(Date.now()));
           fetch("/api/keep-alive").catch(() => {});
         }
-      } catch (e) {}
+      } catch {
+        // ignore storage access errors in private/iframe environments
+      }
     }
   }, [pathname]);
 
   return (
     <QueryClientProvider client={queryClient}>
-      <AuthProvider>
-        <PageLoader />
-        <div className={`flex min-h-screen flex-col bg-background font-sans antialiased ${hideSiteChrome ? "" : "pb-16 sm:pb-0"}`}>
-          {!hideSiteChrome && <SiteHeader />}
-          <main className="flex-1 transition-opacity duration-200 animate-in fade-in ease-out">
-            {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-            <Outlet />
-          </main>
-          {!hideSiteChrome && <SiteFooter />}
-        </div>
-        {!hideSiteChrome && <ChatWidget />}
-        {!hideSiteChrome && <MobileQuickActionDock />}
-        {!hideSiteChrome && <CookieConsentBanner />}
-        <Toaster position="top-center" />
-        <Analytics />
-      </AuthProvider>
+      <SubdomainProvider>
+        <AuthProvider>
+          <RootAppContent hideSiteChrome={hideSiteChrome} />
+        </AuthProvider>
+      </SubdomainProvider>
     </QueryClientProvider>
+  );
+}
+
+function RootAppContent({ hideSiteChrome }: { hideSiteChrome: boolean }) {
+  const { isSoftware } = useVertical();
+
+  return (
+    <>
+      <PageLoader />
+      <div
+        className={`flex min-h-screen flex-col font-sans antialiased transition-colors duration-200 ${
+          isSoftware ? "bg-[#000000] text-white" : "bg-background text-foreground"
+        } ${hideSiteChrome ? "" : "pb-16 sm:pb-0"}`}
+      >
+        {!hideSiteChrome && <SiteHeader />}
+        <main className="flex-1 transition-opacity duration-200 animate-in fade-in ease-out">
+          {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
+          <Outlet />
+        </main>
+        {!hideSiteChrome && <SiteFooter />}
+      </div>
+      {!hideSiteChrome && <ChatWidget />}
+      {!hideSiteChrome && <MobileQuickActionDock />}
+      {!hideSiteChrome && <CookieConsentBanner />}
+      <Toaster position="top-center" />
+      <Analytics />
+    </>
   );
 }

@@ -113,15 +113,15 @@ function LoginPage() {
             </p>
           </div>
 
-          {/* 2 Metric Pills */}
+          {/* 2 Trust Badges */}
           <div className="grid grid-cols-2 gap-3 max-w-md">
             <div className="p-3.5 rounded-2xl bg-white border border-slate-200 shadow-2xs text-left space-y-0.5">
-              <p className="text-base font-extrabold text-slate-900 font-display">35+ States</p>
-              <p className="text-[10px] text-slate-500 font-medium">Nationwide</p>
+              <p className="text-sm font-bold text-slate-900 font-display">Chicago HQ</p>
+              <p className="text-xs text-slate-500 font-medium">Illinois Operations</p>
             </div>
             <div className="p-3.5 rounded-2xl bg-white border border-slate-200 shadow-2xs text-left space-y-0.5">
-              <p className="text-base font-extrabold text-emerald-600 font-display">98.6%</p>
-              <p className="text-[10px] text-slate-500 font-medium">Success Rate</p>
+              <p className="text-sm font-bold text-blue-600 font-display">AES-256 SSL</p>
+              <p className="text-xs text-slate-500 font-medium">Encrypted Document Vault</p>
             </div>
           </div>
 

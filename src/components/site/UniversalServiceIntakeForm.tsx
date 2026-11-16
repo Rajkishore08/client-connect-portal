@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
-import { format, addDays } from "date-fns";
 import { useAuth } from "@/lib/auth-context";
+import { cn } from "@/lib/utils";
 import { sendAdminIntakeAlert, sendClientIntakeEmail } from "@/lib/email-service";
 import {
   ArrowRight,
@@ -16,6 +16,7 @@ import {
   Mail,
   Megaphone,
   MessageSquare,
+  PhoneCall,
   Plane,
   ShieldCheck,
   Sparkles,
@@ -29,7 +30,6 @@ import { FileUploader, type LocalFile } from "@/components/site/FileUploader";
 import { TrustBanner } from "@/components/site/SiteFooter";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { DatePicker } from "@/components/ui/date-picker";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
@@ -92,36 +92,13 @@ const SERVICE_CATALOG = {
       { id: "renunciation", name: "Renunciation / Surrender", desc: "Passport surrender declaration filing" },
       { id: "emergency-24h", name: "24-Hour Emergency Rush", desc: "Same-day priority dispatch & urgent booking" },
       { id: "evisa", name: "Global E-Visa Permit", desc: "UK ETA, Brazil, Kenya & Global permit filing" },
+      { id: "lost-damaged-passport", name: "Lost / Damaged Passport", desc: "Police report guidance & expedited replacement" },
     ],
     scopeOptions: ["Standard Adult", "Minor (Under 18)", "Spouse / Naturalized", "Emergency Hand Carry"],
     budgetTiers: ["Standard Expedited", "2–4 Day Expedited", "24H Emergency Rush (Custom Quote)"],
     timelines: ["24–48 Hours", "3–5 Days", "1–2 Weeks", "Standard Processing"],
   },
 };
-
-const TIME_SLOTS = [
-  "08:30 AM CST",
-  "09:00 AM CST",
-  "09:30 AM CST",
-  "10:00 AM CST",
-  "10:30 AM CST",
-  "11:00 AM CST",
-  "11:30 AM CST",
-  "12:00 PM CST",
-  "12:30 PM CST",
-  "01:00 PM CST",
-  "01:30 PM CST",
-  "02:00 PM CST",
-  "02:30 PM CST",
-  "03:00 PM CST",
-  "03:30 PM CST",
-  "04:00 PM CST",
-  "04:30 PM CST",
-  "05:00 PM CST",
-  "05:30 PM CST",
-  "06:00 PM CST",
-  "06:30 PM CST",
-];
 
 export function UniversalServiceIntakeForm({
   category,
@@ -152,9 +129,6 @@ export function UniversalServiceIntakeForm({
   }, [user]);
   const [companyName, setCompanyName] = useState("");
   const [projectDetails, setProjectDetails] = useState("");
-
-  const [preferredDate, setPreferredDate] = useState("");
-  const [preferredSlot, setPreferredSlot] = useState(TIME_SLOTS[0]);
 
   const [files, setFiles] = useState<LocalFile[]>([]);
   const [loading, setLoading] = useState(false);
@@ -217,8 +191,6 @@ export function UniversalServiceIntakeForm({
           budget: effectiveBudget || "$2,500",
           timeline: timeline || "",
           projectDetails: formattedNotes,
-          preferredConsultationDate: preferredDate || "",
-          preferredConsultationSlot: preferredSlot || "",
         },
         speedTierId: timeline || "standard",
         shippingOptionId: "digital-delivery",
@@ -281,40 +253,68 @@ export function UniversalServiceIntakeForm({
     }
   };
 
+  const isDark = category === "web-development";
+
   if (submittedData) {
     return (
-      <div className="rounded-3xl border border-emerald-200 bg-emerald-50/70 p-8 sm:p-12 text-center space-y-6 shadow-lg">
-        <div className="mx-auto grid h-16 w-16 place-items-center rounded-2xl bg-emerald-600 text-white shadow-lg shadow-emerald-600/30">
+      <div
+        className={cn(
+          "rounded-3xl p-8 sm:p-12 text-center space-y-6 shadow-xl",
+          isDark
+            ? "border border-purple-500/30 bg-[#0d0d12]/95 text-white backdrop-blur-xl"
+            : "border border-emerald-200 bg-emerald-50/70"
+        )}
+      >
+        <div
+          className={cn(
+            "mx-auto grid h-16 w-16 place-items-center rounded-2xl shadow-lg",
+            isDark
+              ? "bg-purple-600 text-white shadow-purple-900/40"
+              : "bg-emerald-600 text-white shadow-emerald-600/30"
+          )}
+        >
           <CheckCircle2 className="h-8 w-8" />
         </div>
 
         <div className="space-y-2 max-w-xl mx-auto">
-          <Badge className="bg-emerald-600 text-white font-extrabold px-3 py-1 text-xs">
+          <Badge
+            className={cn(
+              "font-extrabold px-3 py-1 text-xs",
+              isDark ? "bg-purple-600 text-white" : "bg-emerald-600 text-white"
+            )}
+          >
             REQUEST CONFIRMED
           </Badge>
-          <h3 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
+          <h3 className={cn("text-2xl sm:text-3xl font-black tracking-tight", isDark ? "text-white" : "text-slate-900")}>
             Intake Request Submitted Successfully!
           </h3>
-          <p className="text-sm text-slate-600">
-            Thank you, <strong className="text-slate-900">{fullName}</strong>. We have received your project details for{" "}
-            <strong className="text-blue-600">{submittedData.serviceName}</strong>. A confirmation email has been dispatched to{" "}
-            <strong className="text-slate-900">{email}</strong>.
+          <p className={cn("text-sm", isDark ? "text-slate-300" : "text-slate-600")}>
+            Thank you, <strong className={isDark ? "text-white" : "text-slate-900"}>{fullName}</strong>. We have received your project details for{" "}
+            <strong className={isDark ? "text-purple-300" : "text-blue-600"}>{submittedData.serviceName}</strong>. A confirmation email has been dispatched to{" "}
+            <strong className={isDark ? "text-white" : "text-slate-900"}>{email}</strong>.
           </p>
         </div>
 
-        <div className="inline-block rounded-2xl bg-white border border-emerald-200/90 p-5 text-left max-w-md w-full space-y-3 shadow-xs">
-          <div className="flex items-center justify-between text-xs border-b border-slate-100 pb-2">
-            <span className="text-slate-500 font-medium">Reference Tracking ID</span>
-            <span className="font-mono font-bold text-blue-600 text-sm">{submittedData.referenceId}</span>
+        <div
+          className={cn(
+            "inline-block rounded-2xl p-5 text-left max-w-md w-full space-y-3 shadow-xs",
+            isDark
+              ? "bg-white/[0.04] border border-white/10 text-white"
+              : "bg-white border border-emerald-200/90"
+          )}
+        >
+          <div className={cn("flex items-center justify-between text-xs pb-2", isDark ? "border-b border-white/10" : "border-b border-slate-100")}>
+            <span className={isDark ? "text-slate-400" : "text-slate-500"}>Reference Tracking ID</span>
+            <span className={cn("font-mono font-bold text-sm", isDark ? "text-purple-300" : "text-blue-600")}>{submittedData.referenceId}</span>
           </div>
-          <div className="flex items-center justify-between text-xs border-b border-slate-100 pb-2">
-            <span className="text-slate-500 font-medium">Division</span>
-            <span className="font-semibold text-slate-800">{config.badge}</span>
+          <div className={cn("flex items-center justify-between text-xs pb-2", isDark ? "border-b border-white/10" : "border-b border-slate-100")}>
+            <span className={isDark ? "text-slate-400" : "text-slate-500"}>Division</span>
+            <span className={cn("font-semibold", isDark ? "text-white" : "text-slate-800")}>{config.badge}</span>
           </div>
           <div className="flex items-center justify-between text-xs">
-            <span className="text-slate-500 font-medium">Strategy Call Window</span>
-            <span className="font-semibold text-slate-800">
-              {preferredDate ? `${preferredDate} @ ${preferredSlot}` : "Scheduled within 2 hours"}
+            <span className={isDark ? "text-slate-400" : "text-slate-500"}>Next Step</span>
+            <span className={cn("font-semibold", isDark ? "text-emerald-400" : "text-emerald-700")}>
+              Specialist Review &amp; Direct Call Back
             </span>
           </div>
         </div>
@@ -330,7 +330,12 @@ export function UniversalServiceIntakeForm({
               setProjectDetails("");
               setFiles([]);
             }}
-            className="rounded-full bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs px-6 py-2.5"
+            className={cn(
+              "rounded-full font-bold text-xs px-6 py-2.5",
+              isDark
+                ? "bg-white text-black hover:bg-slate-200"
+                : "bg-slate-900 hover:bg-slate-800 text-white"
+            )}
           >
             Submit Another Intake Request
           </Button>
@@ -340,22 +345,44 @@ export function UniversalServiceIntakeForm({
   }
 
   return (
-    <div className="rounded-3xl border border-slate-200/90 bg-white p-6 sm:p-10 shadow-xl space-y-8">
+    <div
+      className={cn(
+        "rounded-3xl p-6 sm:p-10 shadow-2xl space-y-8 backdrop-blur-2xl transition-all",
+        isDark
+          ? "border border-white/15 bg-[#0d0d12]/95 text-white"
+          : "border border-slate-200/90 bg-white"
+      )}
+    >
       {/* Header Banner */}
-      <div className="space-y-3 border-b border-slate-100 pb-6">
+      <div className={cn("space-y-3 pb-6", isDark ? "border-b border-white/10" : "border-b border-slate-100")}>
         <div className="flex items-center gap-2 flex-wrap">
-          <Badge variant="outline" className="text-xs font-bold text-blue-600 border-blue-300 px-3 py-1">
+          <Badge
+            variant="outline"
+            className={cn(
+              "text-xs font-semibold px-3 py-0.5",
+              isDark
+                ? "text-purple-300 border-purple-500/40 bg-purple-950/60"
+                : "text-blue-600 border-blue-200"
+            )}
+          >
             {config.badge}
           </Badge>
-          <Badge variant="secondary" className="text-xs font-bold gap-1">
-            <Sparkles className="h-3.5 w-3.5 text-blue-600" /> Free 30-Min Strategy Call Included
-          </Badge>
+          <span
+            className={cn(
+              "text-[11px] font-medium px-2.5 py-0.5 rounded-full border flex items-center gap-1",
+              isDark
+                ? "text-emerald-400 bg-emerald-950/60 border-emerald-500/30"
+                : "text-emerald-700 bg-emerald-50 border-emerald-200"
+            )}
+          >
+            <PhoneCall className={cn("h-3 w-3", isDark ? "text-emerald-400" : "text-emerald-600")} /> Specialist Document Review &amp; Direct Call Back Included
+          </span>
         </div>
 
-        <h2 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
+        <h2 className={cn("text-xl sm:text-2xl font-bold tracking-tight", isDark ? "text-white" : "text-slate-900")}>
           {config.title}
         </h2>
-        <p className="text-xs sm:text-sm text-slate-600 max-w-2xl font-medium">
+        <p className={cn("text-xs sm:text-sm max-w-2xl font-normal", isDark ? "text-slate-300" : "text-slate-600")}>
           {config.subtitle}
         </p>
       </div>
@@ -363,7 +390,7 @@ export function UniversalServiceIntakeForm({
       <form onSubmit={handleSubmit} className="space-y-8">
         {/* Step 1: Select Specific Service Offering */}
         <div className="space-y-3">
-          <Label className="text-xs font-extrabold uppercase tracking-wider text-slate-500">
+          <Label className={cn("text-xs font-extrabold uppercase tracking-wider", isDark ? "text-slate-400" : "text-slate-500")}>
             1. Select Required Service <span className="text-red-500">*</span>
           </Label>
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -374,19 +401,37 @@ export function UniversalServiceIntakeForm({
                   key={opt.id}
                   type="button"
                   onClick={() => setSelectedService(opt.id)}
-                  className={`p-4 rounded-2xl border text-left transition-all cursor-pointer flex flex-col justify-between space-y-2 ${
+                  className={cn(
+                    "p-4 rounded-2xl border text-left transition-all cursor-pointer flex flex-col justify-between space-y-2",
                     isSelected
-                      ? "border-blue-600 bg-blue-50/70 shadow-md ring-2 ring-blue-500/20"
-                      : "border-slate-200/90 bg-slate-50/50 hover:bg-white hover:border-slate-300"
-                  }`}
+                      ? isDark
+                        ? "border-purple-500 bg-purple-950/70 text-white shadow-lg ring-2 ring-purple-500/30"
+                        : "border-blue-600 bg-blue-50/70 shadow-md ring-2 ring-blue-500/20"
+                      : isDark
+                        ? "border-white/10 bg-white/[0.04] text-slate-200 hover:bg-white/[0.08] hover:border-white/20"
+                        : "border-slate-200/90 bg-slate-50/50 hover:bg-white hover:border-slate-300"
+                  )}
                 >
                   <div className="flex items-center justify-between">
-                    <span className={`text-xs font-extrabold ${isSelected ? "text-blue-700" : "text-slate-900"}`}>
+                    <span
+                      className={cn(
+                        "text-xs font-extrabold",
+                        isSelected
+                          ? isDark
+                            ? "text-purple-300"
+                            : "text-blue-700"
+                          : isDark
+                            ? "text-white"
+                            : "text-slate-900"
+                      )}
+                    >
                       {opt.name}
                     </span>
-                    {isSelected && <CheckCircle2 className="h-4 w-4 text-blue-600 shrink-0" />}
+                    {isSelected && (
+                      <CheckCircle2 className={cn("h-4 w-4 shrink-0", isDark ? "text-purple-400" : "text-blue-600")} />
+                    )}
                   </div>
-                  <p className="text-[11px] text-slate-500 leading-relaxed font-medium">
+                  <p className={cn("text-[11px] leading-relaxed font-medium", isDark ? "text-slate-400" : "text-slate-500")}>
                     {opt.desc}
                   </p>
                 </button>
@@ -398,12 +443,17 @@ export function UniversalServiceIntakeForm({
         {/* Step 2: Scope, Budget & Timeline Requirements */}
         <div className="grid gap-4 sm:grid-cols-3 pt-2">
           <div className="space-y-2">
-            <Label className="text-xs font-bold text-slate-700">Project Type / Market Scope</Label>
+            <Label className={cn("text-xs font-bold", isDark ? "text-slate-300" : "text-slate-700")}>Project Type / Market Scope</Label>
             <Select value={scopeType} onValueChange={setScopeType}>
-              <SelectTrigger className="h-11 rounded-xl bg-slate-50 border-slate-200 text-xs font-semibold">
+              <SelectTrigger
+                className={cn(
+                  "h-11 rounded-xl text-xs font-semibold",
+                  isDark ? "bg-black/60 border-white/15 text-white" : "bg-slate-50 border-slate-200"
+                )}
+              >
                 <SelectValue placeholder="Select Scope" />
               </SelectTrigger>
-              <SelectContent>
+              <SelectContent className={isDark ? "bg-[#0d0d12] border-white/15 text-white" : ""}>
                 {config.scopeOptions.map((opt) => (
                   <SelectItem key={opt} value={opt} className="text-xs">
                     {opt}
@@ -415,12 +465,12 @@ export function UniversalServiceIntakeForm({
 
           <div className="space-y-2">
             <div className="flex items-center justify-between">
-              <Label className="text-xs font-bold text-slate-700">Estimated Budget Range</Label>
+              <Label className={cn("text-xs font-bold", isDark ? "text-slate-300" : "text-slate-700")}>Estimated Budget Range</Label>
               {budget === "Custom Amount (Enter Manually)" && (
                 <button
                   type="button"
                   onClick={() => setBudget(config.budgetTiers[0] || "$2,500 – $5,000")}
-                  className="text-[10px] font-bold text-blue-600 hover:underline cursor-pointer"
+                  className={cn("text-[10px] font-bold hover:underline cursor-pointer", isDark ? "text-purple-400" : "text-blue-600")}
                 >
                   Reset to Tiers
                 </button>
@@ -432,16 +482,21 @@ export function UniversalServiceIntakeForm({
                 setCustomBudget("$2,500");
               }
             }}>
-              <SelectTrigger className="h-11 rounded-xl bg-slate-50 border-slate-200 text-xs font-semibold">
+              <SelectTrigger
+                className={cn(
+                  "h-11 rounded-xl text-xs font-semibold",
+                  isDark ? "bg-black/60 border-white/15 text-white" : "bg-slate-50 border-slate-200"
+                )}
+              >
                 <SelectValue placeholder="Select Budget" />
               </SelectTrigger>
-              <SelectContent>
+              <SelectContent className={isDark ? "bg-[#0d0d12] border-white/15 text-white" : ""}>
                 {config.budgetTiers.map((opt) => (
                   <SelectItem key={opt} value={opt} className="text-xs font-medium">
                     {opt}
                   </SelectItem>
                 ))}
-                <SelectItem value="Custom Amount (Enter Manually)" className="text-xs font-extrabold text-blue-600">
+                <SelectItem value="Custom Amount (Enter Manually)" className={cn("text-xs font-extrabold", isDark ? "text-purple-400" : "text-blue-600")}>
                   ✏️ Custom Amount (Enter Manually)
                 </SelectItem>
               </SelectContent>
@@ -450,16 +505,21 @@ export function UniversalServiceIntakeForm({
             {budget === "Custom Amount (Enter Manually)" && (
               <div className="pt-1.5 animate-in fade-in slide-in-from-top-1 duration-200 space-y-1">
                 <div className="relative">
-                  <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-xs font-extrabold text-blue-600">$</span>
+                  <span className={cn("absolute left-3.5 top-1/2 -translate-y-1/2 text-xs font-extrabold", isDark ? "text-purple-400" : "text-blue-600")}>$</span>
                   <Input
                     type="text"
                     value={customBudget}
                     onChange={(e) => setCustomBudget(e.target.value)}
                     placeholder="2,500"
-                    className="h-11 pl-8 rounded-xl bg-blue-50/50 border-blue-300 text-xs font-black text-blue-900 focus:bg-white shadow-2xs"
+                    className={cn(
+                      "h-11 pl-8 rounded-xl text-xs font-black shadow-2xs",
+                      isDark
+                        ? "bg-black/70 border-purple-500/50 text-white focus:bg-black/90"
+                        : "bg-blue-50/50 border-blue-300 text-blue-900 focus:bg-white"
+                    )}
                   />
                 </div>
-                <p className="text-[10px] text-slate-500 font-medium">
+                <p className={cn("text-[10px] font-medium", isDark ? "text-slate-400" : "text-slate-500")}>
                   Base entry tier starts at $2,500 USD. Enter your exact target budget allocation.
                 </p>
               </div>
@@ -467,12 +527,17 @@ export function UniversalServiceIntakeForm({
           </div>
 
           <div className="space-y-2">
-            <Label className="text-xs font-bold text-slate-700">Target Launch Timeline</Label>
+            <Label className={cn("text-xs font-bold", isDark ? "text-slate-300" : "text-slate-700")}>Target Launch Timeline</Label>
             <Select value={timeline} onValueChange={setTimeline}>
-              <SelectTrigger className="h-11 rounded-xl bg-slate-50 border-slate-200 text-xs font-semibold">
+              <SelectTrigger
+                className={cn(
+                  "h-11 rounded-xl text-xs font-semibold",
+                  isDark ? "bg-black/60 border-white/15 text-white" : "bg-slate-50 border-slate-200"
+                )}
+              >
                 <SelectValue placeholder="Select Timeline" />
               </SelectTrigger>
-              <SelectContent>
+              <SelectContent className={isDark ? "bg-[#0d0d12] border-white/15 text-white" : ""}>
                 {config.timelines.map((opt) => (
                   <SelectItem key={opt} value={opt} className="text-xs">
                     {opt}
@@ -484,14 +549,14 @@ export function UniversalServiceIntakeForm({
         </div>
 
         {/* Step 3: Contact & Business Information */}
-        <div className="space-y-4 pt-4 border-t border-slate-100">
-          <Label className="text-xs font-extrabold uppercase tracking-wider text-slate-500">
+        <div className={cn("space-y-4 pt-4", isDark ? "border-t border-white/10" : "border-t border-slate-100")}>
+          <Label className={cn("text-xs font-extrabold uppercase tracking-wider", isDark ? "text-slate-400" : "text-slate-500")}>
             2. Contact &amp; Business Details
           </Label>
 
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-1.5">
-              <Label htmlFor="fullName" className="text-xs font-bold text-slate-700">
+              <Label htmlFor="fullName" className={cn("text-xs font-bold", isDark ? "text-slate-300" : "text-slate-700")}>
                 Full Name <span className="text-red-500">*</span>
               </Label>
               <Input
@@ -500,12 +565,15 @@ export function UniversalServiceIntakeForm({
                 value={fullName}
                 onChange={(e) => setFullName(e.target.value)}
                 placeholder="e.g. Sarah Jenkins"
-                className="h-11 rounded-xl bg-slate-50 border-slate-200 text-xs"
+                className={cn(
+                  "h-11 rounded-xl text-xs",
+                  isDark ? "bg-black/60 border-white/15 text-white placeholder:text-slate-500" : "bg-slate-50 border-slate-200"
+                )}
               />
             </div>
 
             <div className="space-y-1.5">
-              <Label htmlFor="email" className="text-xs font-bold text-slate-700">
+              <Label htmlFor="email" className={cn("text-xs font-bold", isDark ? "text-slate-300" : "text-slate-700")}>
                 Work Email <span className="text-red-500">*</span>
               </Label>
               <Input
@@ -515,12 +583,15 @@ export function UniversalServiceIntakeForm({
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="you@company.com"
-                className="h-11 rounded-xl bg-slate-50 border-slate-200 text-xs"
+                className={cn(
+                  "h-11 rounded-xl text-xs",
+                  isDark ? "bg-black/60 border-white/15 text-white placeholder:text-slate-500" : "bg-slate-50 border-slate-200"
+                )}
               />
             </div>
 
             <div className="space-y-1.5">
-              <Label htmlFor="phone" className="text-xs font-bold text-slate-700">
+              <Label htmlFor="phone" className={cn("text-xs font-bold", isDark ? "text-slate-300" : "text-slate-700")}>
                 Phone Number (USA / Int) <span className="text-red-500">*</span>
               </Label>
               <Input
@@ -530,12 +601,15 @@ export function UniversalServiceIntakeForm({
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
                 placeholder="+1 (555) 000-0000"
-                className="h-11 rounded-xl bg-slate-50 border-slate-200 text-xs"
+                className={cn(
+                  "h-11 rounded-xl text-xs",
+                  isDark ? "bg-black/60 border-white/15 text-white placeholder:text-slate-500" : "bg-slate-50 border-slate-200"
+                )}
               />
             </div>
 
             <div className="space-y-1.5">
-              <Label htmlFor="companyName" className="text-xs font-bold text-slate-700">
+              <Label htmlFor="companyName" className={cn("text-xs font-bold", isDark ? "text-slate-300" : "text-slate-700")}>
                 Company / Organization Name
               </Label>
               <Input
@@ -543,13 +617,16 @@ export function UniversalServiceIntakeForm({
                 value={companyName}
                 onChange={(e) => setCompanyName(e.target.value)}
                 placeholder="Acme Corp / Brand Name"
-                className="h-11 rounded-xl bg-slate-50 border-slate-200 text-xs"
+                className={cn(
+                  "h-11 rounded-xl text-xs",
+                  isDark ? "bg-black/60 border-white/15 text-white placeholder:text-slate-500" : "bg-slate-50 border-slate-200"
+                )}
               />
             </div>
           </div>
 
           <div className="space-y-1.5 pt-2">
-            <Label htmlFor="projectDetails" className="text-xs font-bold text-slate-700">
+            <Label htmlFor="projectDetails" className={cn("text-xs font-bold", isDark ? "text-slate-300" : "text-slate-700")}>
               Project Description &amp; Specific Goals
             </Label>
             <Textarea
@@ -558,70 +635,42 @@ export function UniversalServiceIntakeForm({
               value={projectDetails}
               onChange={(e) => setProjectDetails(e.target.value)}
               placeholder="Describe your current challenge, target deliverables, key features, or reference websites..."
-              className="rounded-xl bg-slate-50 border-slate-200 text-xs"
+              className={cn(
+                "rounded-xl text-xs",
+                isDark ? "bg-black/60 border-white/15 text-white placeholder:text-slate-500" : "bg-slate-50 border-slate-200"
+              )}
             />
           </div>
         </div>
 
         {/* Step 4: Attachment Uploader */}
-        <div className="space-y-2 pt-2 border-t border-slate-100">
-          <Label className="text-xs font-bold text-slate-700">
-            Upload PRD, Design Briefs, or Reference Files (Optional)
-          </Label>
+        <div className={cn("space-y-2 pt-2", isDark ? "border-t border-white/10" : "border-t border-slate-100")}>
+          <div className="flex items-center justify-between">
+            <Label className={cn("text-xs font-bold", isDark ? "text-slate-300" : "text-slate-700")}>
+              4. Upload PRD, Design Briefs, or Reference Files (Optional)
+            </Label>
+            <span className={cn("text-[11px]", isDark ? "text-slate-400" : "text-slate-500")}>PDF, DOCX, PNG, JPG (up to 15MB)</span>
+          </div>
           <FileUploader files={files} onChange={setFiles} />
         </div>
 
-        {/* Step 5: Preferred Strategy Call Date & Time Selection */}
-        <div className="space-y-3 pt-4 border-t border-slate-100">
-          <Label className="text-xs font-extrabold uppercase tracking-wider text-slate-500">
-            3. Schedule Free 1-on-1 Strategy Consultation Call
-          </Label>
-
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div className="space-y-1.5">
-              <Label className="text-xs font-bold text-slate-700">Preferred Date</Label>
-              <DatePicker
-                value={preferredDate}
-                onChange={setPreferredDate}
-                placeholder="Select Consultation Date"
-                disablePastDates={true}
-              />
-            </div>
-
-            <div className="space-y-1.5">
-              <Label className="text-xs font-bold text-slate-700">Preferred Time Slot (CST)</Label>
-              <div className="flex flex-wrap gap-2 pt-1">
-                {TIME_SLOTS.map((slot) => (
-                  <button
-                    key={slot}
-                    type="button"
-                    onClick={() => setPreferredSlot(slot)}
-                    className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
-                      preferredSlot === slot
-                        ? "bg-slate-900 text-white shadow-xs"
-                        : "bg-slate-100 text-slate-600 hover:bg-slate-200"
-                    }`}
-                  >
-                    {slot}
-                  </button>
-                ))}
-              </div>
-            </div>
-          </div>
-        </div>
-
         {/* Submit Action Button */}
-        <div className="pt-4 border-t border-slate-100 flex flex-col sm:flex-row items-center justify-between gap-4">
-          <div className="flex items-center gap-2 text-xs font-medium text-slate-500">
-            <Lock className="h-4 w-4 text-emerald-600" />
-            <span>Strict NDA Protection &amp; 100% Confidential File Handling</span>
+        <div className={cn("pt-4 flex flex-col sm:flex-row items-center justify-between gap-4", isDark ? "border-t border-white/10" : "border-t border-slate-100")}>
+          <div className={cn("flex items-center gap-2 text-xs font-medium", isDark ? "text-slate-400" : "text-slate-500")}>
+            <Lock className="h-4 w-4 text-emerald-400" />
+            <span>Strict NDA Protection • Specialists will review documents and call you back</span>
           </div>
 
           <Button
             type="submit"
             disabled={loading}
             size="lg"
-            className="w-full sm:w-auto rounded-full bg-[#0F52FF] hover:bg-blue-700 text-white font-extrabold text-xs px-8 py-3.5 shadow-lg shadow-blue-600/30 transition-transform active:scale-95 cursor-pointer"
+            className={cn(
+              "w-full sm:w-auto rounded-full font-extrabold text-xs px-8 py-3.5 shadow-lg transition-transform active:scale-95 cursor-pointer",
+              isDark
+                ? "bg-white text-black hover:bg-slate-200 shadow-purple-950/40"
+                : "bg-[#0F52FF] hover:bg-blue-700 text-white shadow-blue-600/30"
+            )}
           >
             {loading ? (
               <span className="flex items-center gap-2">
@@ -629,7 +678,7 @@ export function UniversalServiceIntakeForm({
               </span>
             ) : (
               <span className="flex items-center gap-2">
-                Submit Intake Request &amp; Book Call <ArrowRight className="h-4 w-4" />
+                Submit Intake Request <ArrowRight className="h-4 w-4" />
               </span>
             )}
           </Button>

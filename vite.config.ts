@@ -113,6 +113,10 @@ export default defineConfig(({ command }) => ({
         ]
       : []),
   ],
+  server: {
+    host: true,
+    allowedHosts: true,
+  },
   resolve: {
     alias: {
       "@": "/src",

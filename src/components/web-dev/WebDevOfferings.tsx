@@ -49,14 +49,14 @@ export const OFFERINGS = [
 export function WebDevOfferings() {
   return (
     <section id="offerings" className="space-y-8 scroll-mt-24">
-      <div className="text-center max-w-2xl mx-auto space-y-3">
-        <Badge variant="outline" className="text-xs font-bold text-blue-600 border-blue-300 px-3 py-1">
+      <div className="text-center max-w-2xl mx-auto space-y-2.5">
+        <Badge variant="outline" className="text-xs font-semibold text-purple-300 border-purple-500/30 bg-purple-950/40 px-3 py-0.5">
           WHAT WE DO
         </Badge>
-        <h2 className="text-3xl font-extrabold sm:text-4xl text-slate-900 tracking-tight">
+        <h2 className="text-2xl sm:text-3xl font-bold text-white tracking-tight">
           Our Web Development Offerings
         </h2>
-        <p className="text-sm text-slate-600 font-medium">
+        <p className="text-xs sm:text-sm text-slate-400 font-normal">
           Compatibility and accessibility are the cornerstones of a rapidly transforming digital economy. Explore our modular services below.
         </p>
       </div>
@@ -67,29 +67,29 @@ export function WebDevOfferings() {
           return (
             <div
               key={offering.title}
-              className="group p-7 rounded-3xl bg-white border border-slate-200/90 shadow-sm hover:shadow-md hover:border-blue-400/50 transition-all flex flex-col justify-between space-y-6"
+              className="group p-7 rounded-3xl bg-[#0d0d12]/90 border border-white/10 shadow-xl hover:shadow-2xl hover:border-purple-500/40 transition-all flex flex-col justify-between space-y-6 backdrop-blur-xl"
             >
               <div className="space-y-4">
                 <div className="flex items-center justify-between">
                   <div className={`h-14 w-14 rounded-2xl border ${offering.color} grid place-items-center transition-transform group-hover:scale-105 shadow-2xs`}>
                     <Icon className="h-7 w-7" />
                   </div>
-                  <span className="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 border border-slate-200 px-2.5 py-1 rounded-full bg-slate-50">
+                  <span className="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 border border-white/10 px-2.5 py-1 rounded-full bg-white/5">
                     OFFERING
                   </span>
                 </div>
 
-                <h3 className="text-lg font-bold text-slate-900 leading-snug group-hover:text-blue-600 transition-colors pt-1">
+                <h3 className="text-lg font-bold text-white leading-snug group-hover:text-purple-300 transition-colors pt-1">
                   {offering.title}
                 </h3>
-                <p className="text-xs leading-relaxed text-slate-600">
+                <p className="text-xs leading-relaxed text-slate-400">
                   {offering.description}
                 </p>
               </div>
 
               <a
                 href="#intake-form"
-                className="pt-3 border-t border-slate-100 flex items-center justify-between text-xs font-bold text-blue-600 hover:text-blue-700 transition-colors"
+                className="pt-3 border-t border-white/10 flex items-center justify-between text-xs font-bold text-purple-400 hover:text-purple-300 transition-colors"
               >
                 <span>Request Proposal &amp; Scope Intake</span>
                 <ArrowRight className="h-4 w-4 group-hover:translate-x-1 transition-transform" />

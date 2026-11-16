@@ -3,18 +3,18 @@ import { FileCheck2, LayoutGrid, SendHorizonal } from "lucide-react";
 const STEPS = [
   {
     icon: LayoutGrid,
-    title: "Choose Category",
-    body: "Passport & Visa, Digital Marketing or Website Development.",
+    title: "Select Service",
+    body: "Choose passport renewal, OCI, surrender, or emergency travel pass.",
   },
   {
     icon: FileCheck2,
-    title: "Select Service",
-    body: "See the document checklist before you type anything.",
+    title: "Review Checklist",
+    body: "Review exact document, photo dimensions, and annexure requirements.",
   },
   {
     icon: SendHorizonal,
-    title: "Submit, Chat or Book",
-    body: "Send the form, ask our assistant, or book a consultation.",
+    title: "Pre-Audit & Expedite",
+    body: "Our Chicago specialists verify your paperwork and coordinate swift filing.",
   },
 ];
 

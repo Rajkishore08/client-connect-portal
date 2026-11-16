@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { CheckCircle2, ShieldCheck, Star } from "lucide-react";
+import { CheckCircle2, ShieldCheck } from "lucide-react";
 
 import { PassportList } from "@/components/site/CategoryExplorer";
 import { InteractiveCapabilitiesGallery } from "@/components/site/InteractiveCapabilitiesGallery";
@@ -37,8 +37,8 @@ export const Route = createFileRoute("/passport/")({
             {
               "@type": "HowToStep",
               "position": 1,
-              "name": "Choose Category",
-              "text": "Select between Passport & Visa Concierge, Digital Marketing, or Website Development."
+              "name": "Choose Passport or Consular Service",
+              "text": "Select your required service: Passport Renewal, OCI Application, Renunciation, or Emergency Rush."
             },
             {
               "@type": "HowToStep",
@@ -66,7 +66,7 @@ const EXACT_PASSPORT_CAPABILITIES = [
     title: "Passport Renewal",
     subtitle: "Expiring or Expired Passports",
     description: "Renew an expiring or expired international passport with guided form preparation.",
-    image: "https://images.unsplash.com/photo-1544717305-2782549b5136?q=80&w=1200",
+    image: "/images/service-passport-renewal.jpg",
     link: "/passport/passport-renewal",
     tag: "Most Popular",
   },
@@ -75,7 +75,7 @@ const EXACT_PASSPORT_CAPABILITIES = [
     title: "OCI Application",
     subtitle: "Overseas Citizenship of India",
     description: "Overseas Citizenship of India (OCI) registration, renewal & consular guidance.",
-    image: "https://images.unsplash.com/photo-1526772662000-3f88f10405ff?q=80&w=1200",
+    image: "/images/service-oci-application.jpg",
     link: "/passport/oci",
     tag: "Global Specialty",
   },
@@ -84,7 +84,7 @@ const EXACT_PASSPORT_CAPABILITIES = [
     title: "Renunciation / Passport Surrender",
     subtitle: "Post Naturalization Surrender",
     description: "Surrender your former passport after acquiring new citizenship.",
-    image: "https://images.unsplash.com/photo-1569154941061-e231b4725ef1?q=80&w=1200",
+    image: "/images/service-document-audit.jpg",
     link: "/passport/renunciation",
   },
   {
@@ -92,7 +92,7 @@ const EXACT_PASSPORT_CAPABILITIES = [
     title: "Emergency Certificate",
     subtitle: "One-Way Urgent Return",
     description: "One-way travel document for urgent international return travel.",
-    image: "https://images.unsplash.com/photo-1436491865332-7a61a109cc05?q=80&w=1200",
+    image: "/images/service-emergency-rush.jpg",
     link: "/passport/emergency-certificate",
   },
   {
@@ -100,7 +100,7 @@ const EXACT_PASSPORT_CAPABILITIES = [
     title: "E-Visa",
     subtitle: "Electronic Visa Preparation",
     description: "Electronic visa application preparation and document review.",
-    image: "https://images.unsplash.com/photo-1512453979798-5ea266f8880c?q=80&w=1200",
+    image: "/images/passport-hero-luxury.jpg",
     link: "/passport/e-visa",
   },
   {
@@ -108,7 +108,7 @@ const EXACT_PASSPORT_CAPABILITIES = [
     title: "Lost / Damaged Passport",
     subtitle: "Stolen or Damaged Replacements",
     description: "Replacement guidance for a lost, stolen or damaged passport.",
-    image: "https://images.unsplash.com/photo-1521791136064-7986c2920216?q=80&w=1200",
+    image: "/images/service-emergency-rush.jpg",
     link: "/passport/lost-damaged-passport",
     tag: "Urgent",
   },
@@ -120,10 +120,10 @@ function PassportIndex() {
       <header className="space-y-4">
         <div className="flex items-center gap-2 flex-wrap">
           <Badge variant="outline" className="text-xs font-bold text-primary border-primary/30">
-            PILLAR 01 • PASSPORT &amp; VISA CONCIERGE
+            ONE WORLD SOLUTIONS • EXPEDITED PASSPORT &amp; CONSULAR DESK
           </Badge>
-          <div className="inline-flex items-center gap-1 text-xs font-semibold text-amber-900 bg-amber-500/10 px-2.5 py-0.5 rounded-full border border-amber-500/30">
-            <Star className="h-3.5 w-3.5 fill-amber-500 text-amber-500" /> 4.9/5 Rating (2,500+ Processed)
+          <div className="inline-flex items-center gap-1.5 text-xs font-medium text-blue-900 bg-blue-50 px-2.5 py-0.5 rounded-full border border-blue-200">
+            <ShieldCheck className="h-3.5 w-3.5 text-blue-600" /> Chicago Operations Desk • Nationwide Processing
           </div>
         </div>
 
@@ -145,7 +145,7 @@ function PassportIndex() {
           </span>
           <span className="inline-flex items-center gap-1.5">
             <CheckCircle2 className="h-4 w-4 text-emerald-600" />
-            Guaranteed Error-Free Filing
+            Thorough 27-Point Pre-Audit
           </span>
           <span className="inline-flex items-center gap-1.5">
             <CheckCircle2 className="h-4 w-4 text-emerald-600" />

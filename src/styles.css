@@ -111,7 +111,9 @@
   }
 
   body {
-    background-color: var(--color-background);
+    background-color: #f8fafc;
+    background-image: radial-gradient(rgba(148, 163, 184, 0.22) 1px, transparent 1px);
+    background-size: 24px 24px;
     color: var(--color-foreground);
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
