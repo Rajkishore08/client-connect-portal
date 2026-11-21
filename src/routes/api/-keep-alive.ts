@@ -1,58 +1,39 @@
 import { createAPIFileRoute } from "@tanstack/react-start/server";
-import { supabase } from "@/lib/supabase";
+import { queryNeon } from "@/lib/neon-db";
 
 /**
- * Supabase Keep-Alive Endpoint
- * Performs a light ping to the Supabase database every 5 days via cron / HTTP ping
- * to prevent auto-pausing on Supabase Free Tier projects.
+ * Neon DB Keep-Alive & Health Check Endpoint
+ * Pings the Neon Serverless Postgres instance to verify connectivity and compute readiness.
  */
 export const APIRoute = createAPIFileRoute("/api/keep-alive")({
   GET: async () => {
     try {
       const startTime = Date.now();
 
-      // Ping Supabase leads table with a lightweight query (limit 1)
-      const { data, error } = await supabase
-        .from("leads")
-        .select("id, created_at")
-        .limit(1);
-
+      // Ping Neon database with a lightweight query
+      const result = await queryNeon<any>("SELECT 1 AS active, NOW() AS server_time");
       const durationMs = Date.now() - startTime;
 
-      if (error) {
-        console.error("[Keep-Alive Cron] Supabase Ping Error:", error);
-        return new Response(
-          JSON.stringify({
-            success: false,
-            status: "error",
-            message: `Supabase ping failed: ${error.message}`,
-            durationMs,
-            timestamp: new Date().toISOString(),
-          }),
-          { status: 500, headers: { "Content-Type": "application/json" } }
-        );
-      }
-
-      console.info(`[Keep-Alive Cron] Supabase active ping successful! (${durationMs}ms)`);
+      console.info(`[Keep-Alive Health] Neon active ping successful! (${durationMs}ms)`);
 
       return new Response(
         JSON.stringify({
           success: true,
           status: "active",
-          message: "Supabase database keep-alive ping successful. Project active.",
-          rowsChecked: data?.length || 0,
+          database: "Neon Serverless Postgres",
           durationMs,
+          serverTime: result[0]?.server_time,
           timestamp: new Date().toISOString(),
         }),
         { status: 200, headers: { "Content-Type": "application/json" } }
       );
     } catch (err: any) {
-      console.error("[Keep-Alive Cron] Unexpected Exception:", err);
+      console.error("[Keep-Alive Health] Neon Ping Error:", err);
       return new Response(
         JSON.stringify({
           success: false,
-          status: "exception",
-          message: err?.message || "Internal Keep-Alive Error",
+          status: "error",
+          message: `Neon ping failed: ${err.message}`,
           timestamp: new Date().toISOString(),
         }),
         { status: 500, headers: { "Content-Type": "application/json" } }
@@ -60,7 +41,6 @@ export const APIRoute = createAPIFileRoute("/api/keep-alive")({
     }
   },
   POST: async () => {
-    // Standard handler proxying to GET for webhook convenience
     return (APIRoute as any).GET();
   },
 });

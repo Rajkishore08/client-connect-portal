@@ -167,8 +167,24 @@ function mapRowToBlogPost(row: Record<string, any>): BlogPost {
   };
 }
 
-/** Fetch All Blogs Live from Supabase PostgreSQL Database */
+/** Fetch All Blogs Live from Neon PostgreSQL Database */
 export async function fetchBlogsFromSupabase(): Promise<BlogPost[]> {
+  try {
+    // 1. Primary: Fetch from Neon via /api/blogs
+    const res = await fetch("/api/blogs");
+    if (res.ok) {
+      const json = await res.json();
+      if (json.ok && Array.isArray(json.data) && json.data.length > 0) {
+        const fetched = json.data.map(mapRowToBlogPost);
+        localBlogStore = fetched;
+        return fetched;
+      }
+    }
+  } catch (e) {
+    console.warn("[Neon DB Notice] /api/blogs fetch, falling back:", e);
+  }
+
+  // 2. Fallback to Supabase
   try {
     const { data, error } = await supabase
       .from("blogs")

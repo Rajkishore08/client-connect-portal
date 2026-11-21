@@ -86,11 +86,27 @@ export async function getCurrentUser() {
   return data.user;
 }
 
-/** Save Intake Application to Supabase PostgreSQL Database */
+/** Save Intake Application to Neon PostgreSQL Database (with Supabase fallback) */
 export async function saveIntakeToSupabase(payload: Record<string, any>) {
   try {
+    // 1. Primary: Save to Neon via /api/intakes
+    const res = await fetch("/api/intakes", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+    if (res.ok) {
+      const json = await res.json();
+      if (json.ok && json.intake) return [json.intake];
+    }
+  } catch (neonErr) {
+    console.warn("[Neon DB Notice] saveIntake fallback:", neonErr);
+  }
+
+  // 2. Fallback to Supabase
+  try {
     const user = await getCurrentUser();
-    const { data, error } = await supabase.from("intakes").insert([
+    const { data } = await supabase.from("intakes").insert([
       {
         user_id: user?.id || null,
         user_email: user?.email || payload["email"] || null,
@@ -107,22 +123,34 @@ export async function saveIntakeToSupabase(payload: Record<string, any>) {
       },
     ]).select();
 
-    if (error) {
-      console.warn("[Supabase DB] Table 'intakes' not provisioned yet or offline:", error.message);
-      return null;
-    }
     return data;
   } catch (err) {
-    console.warn("[Supabase DB] Intake insert notice:", err);
+    console.warn("[DB Notice] Intake insert notice:", err);
     return null;
   }
 }
 
-/** Save Strategy Call Consultation Booking to Supabase PostgreSQL Database */
+/** Save Strategy Call Consultation Booking to Neon PostgreSQL Database */
 export async function saveConsultationToSupabase(booking: Record<string, any>) {
   try {
+    // 1. Primary: Save to Neon via /api/bookings
+    const res = await fetch("/api/bookings", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(booking),
+    });
+    if (res.ok) {
+      const json = await res.json();
+      if (json.ok && json.consultation) return [json.consultation];
+    }
+  } catch (neonErr) {
+    console.warn("[Neon DB Notice] saveConsultation fallback:", neonErr);
+  }
+
+  // 2. Fallback to Supabase
+  try {
     const user = await getCurrentUser();
-    const { data, error } = await supabase.from("consultations").insert([
+    const { data } = await supabase.from("consultations").insert([
       {
         user_id: user?.id || null,
         client_name: booking["name"] || "Client",
@@ -137,13 +165,9 @@ export async function saveConsultationToSupabase(booking: Record<string, any>) {
       },
     ]).select();
 
-    if (error) {
-      console.warn("[Supabase DB] Table 'consultations' not provisioned yet or offline:", error.message);
-      return null;
-    }
     return data;
   } catch (err) {
-    console.warn("[Supabase DB] Consultation insert notice:", err);
+    console.warn("[DB Notice] Consultation insert notice:", err);
     return null;
   }
 }

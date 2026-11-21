@@ -3,6 +3,7 @@ import { toast } from "sonner";
 
 import { sendAdminIntakeAlert, sendClientIntakeEmail } from "@/lib/email-service";
 import { signInWithEmail, signInWithGoogle, signOutUser, signUpWithEmail, supabase } from "@/lib/supabase";
+import { signInWithNeonGoogle, getNeonSession } from "@/lib/neon-auth";
 
 export interface UserProfile {
   id: string;
@@ -133,6 +134,22 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         }, 800);
       }
     }
+
+    // Check initial Neon Auth session
+    getNeonSession().then((res: any) => {
+      const u = res?.data?.session?.user || res?.data?.user;
+      if (u) {
+        setUser({
+          id: u.id,
+          name: u.name || u.email?.split("@")[0] || "Client User",
+          email: u.email || "",
+          avatar: u.image || "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?q=80&w=200",
+          provider: "google",
+          createdAt: u.createdAt ? new Date(u.createdAt).toISOString().split("T")[0]! : new Date().toISOString().split("T")[0]!,
+        });
+        setIsLoading(false);
+      }
+    }).catch(() => {});
 
     // Check initial Supabase session
     supabase.auth.getSession().then(({ data: { session }, error }) => {
@@ -266,11 +283,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const loginWithGoogle = async (): Promise<boolean> => {
     try {
-      await signInWithGoogle();
+      await signInWithNeonGoogle();
       return true;
-    } catch (e: any) {
-      toast.error(e.message || "Could not connect to Google OAuth.");
-      return false;
+    } catch (neonErr) {
+      console.warn("[Neon Auth] Google sign-in fallback:", neonErr);
+      try {
+        await signInWithGoogle();
+        return true;
+      } catch (e: any) {
+        toast.error(e.message || "Could not connect to Google OAuth.");
+        return false;
+      }
     }
   };
 

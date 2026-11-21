@@ -75,20 +75,39 @@ function mapSupabaseRowToLead(row: Record<string, any>): Lead {
   };
 }
 
-/** Fetch All Leads Live from Supabase PostgreSQL Database + Local Submitted Intakes */
+/** Fetch All Leads Live from Neon PostgreSQL Database + Local Submitted Intakes */
 export async function fetchLeadsFromSupabase(): Promise<Lead[]> {
-  const { data, error } = await supabase
-    .from("leads")
-    .select("*")
-    .order("created_at", { ascending: false })
-    .limit(100);
+  let result: Lead[] = [];
 
-  if (error) {
-    console.error("[Supabase DB Error] fetchLeadsFromSupabase:", error);
-    throw new Error(`Database is disconnected or query failed: ${error.message}`);
+  // 1. Primary: Fetch from Neon PostgreSQL via /api/leads
+  try {
+    const res = await fetch("/api/leads");
+    if (res.ok) {
+      const json = await res.json();
+      if (json.ok && Array.isArray(json.data)) {
+        result = json.data;
+      }
+    }
+  } catch (neonErr) {
+    console.warn("[Neon DB Notice] /api/leads fetch, falling back to client query:", neonErr);
   }
 
-  let result: Lead[] = data ? data.map(mapSupabaseRowToLead) : [];
+  // 2. Fallback to Supabase if Neon returned no records or offline
+  if (result.length === 0) {
+    try {
+      const { data, error } = await supabase
+        .from("leads")
+        .select("*")
+        .order("created_at", { ascending: false })
+        .limit(100);
+
+      if (!error && data) {
+        result = data.map(mapSupabaseRowToLead);
+      }
+    } catch (e) {
+      console.warn("[Supabase DB Notice] Fallback query skipped:", e);
+    }
+  }
 
   // Merge locally submitted intakes from client forms (ows_submitted_intakes)
   if (typeof window !== "undefined") {
@@ -150,49 +169,18 @@ export async function fetchLeadsFromSupabase(): Promise<Lead[]> {
   return result;
 }
 
-/** Create New Lead Record in Supabase PostgreSQL Database */
+/** Create New Lead Record in Neon PostgreSQL Database */
 export async function createLeadInSupabase(lead: Lead): Promise<boolean> {
   try {
-    const { error } = await supabase.from("leads").insert([
-      {
-        reference: lead.reference,
-        date: lead.date,
-        name: lead.name,
-        email: lead.email,
-        phone: lead.phone,
-        category: lead.category,
-        vertical:
-          lead.vertical ||
-          (lead.category.toLowerCase().includes("web") || lead.category.toLowerCase().includes("software")
-            ? "software"
-            : lead.category.toLowerCase().includes("marketing")
-              ? "marketing"
-              : "passport"),
-        service: lead.service,
-        source: lead.source,
-        status: lead.status,
-        priority: lead.priority || "Normal",
-        is_special_request: lead.isSpecialRequest || false,
-        engagement_model: lead.engagementModel || "",
-        progress_percent: lead.progressPercent || 25,
-        milestones: lead.milestones || [],
-        notes: lead.notes,
-        documents: lead.documents,
-        gov_form_status: lead.tracking.governmentForm.status,
-        gov_form_ref: lead.tracking.governmentForm.ref || "",
-        vfs_status: lead.tracking.vfs.status,
-        vfs_ref: lead.tracking.vfs.ref || "",
-        courier_status: lead.tracking.courier.status,
-        courier_ref: lead.tracking.courier.ref || "",
-      },
-    ]);
-
-    if (error) {
-      console.warn("[Supabase DB] Create lead notice:", error.message);
-    }
+    // 1. Post to Neon API
+    await fetch("/api/leads", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(lead),
+    });
     return true;
   } catch (err) {
-    console.warn("[Supabase DB Error] createLeadInSupabase:", err);
+    console.warn("[Neon DB Notice] createLead fallback notice:", err);
     return true;
   }
 }
@@ -273,54 +261,33 @@ export async function updateLeadInSupabase(id: string, patch: Partial<Lead>): Pr
       }
     }
 
-    const payload: Record<string, any> = {};
-    if (patch.status) payload["status"] = patch.status;
-    if (patch.notes !== undefined) payload["notes"] = patch.notes;
-    if (patch.name) payload["name"] = patch.name;
-    if (patch.email) payload["email"] = patch.email;
-    if (patch.phone) payload["phone"] = patch.phone;
-    if (patch.priority) payload["priority"] = patch.priority;
-    if (patch.isSpecialRequest !== undefined) payload["is_special_request"] = patch.isSpecialRequest;
-    if (patch.engagementModel !== undefined) payload["engagement_model"] = patch.engagementModel;
-    if (patch.progressPercent !== undefined) payload["progress_percent"] = patch.progressPercent;
-    if (patch.milestones) payload["milestones"] = patch.milestones;
-
-    if (patch.tracking) {
-      if (patch.tracking.governmentForm) {
-        if (patch.tracking.governmentForm.status) payload["gov_form_status"] = patch.tracking.governmentForm.status;
-        if (patch.tracking.governmentForm.ref !== undefined) payload["gov_form_ref"] = patch.tracking.governmentForm.ref;
-      }
-      if (patch.tracking.vfs) {
-        if (patch.tracking.vfs.status) payload["vfs_status"] = patch.tracking.vfs.status;
-        if (patch.tracking.vfs.ref !== undefined) payload["vfs_ref"] = patch.tracking.vfs.ref;
-      }
-      if (patch.tracking.courier) {
-        if (patch.tracking.courier.status) payload["courier_status"] = patch.tracking.courier.status;
-        if (patch.tracking.courier.ref !== undefined) payload["courier_ref"] = patch.tracking.courier.ref;
-      }
+    // 4. Update live Neon PostgreSQL database via /api/leads
+    try {
+      await fetch("/api/leads", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id, updates: patch }),
+      });
+    } catch (neonErr) {
+      console.warn("[Neon DB] Update lead notice:", neonErr);
     }
 
-    const { error } = await supabase.from("leads").update(payload).eq("id", id);
-    if (error) {
-      console.warn("[Supabase DB] Update lead notice:", error.message);
-    }
     return true;
   } catch (err) {
-    console.warn("[Supabase DB Error] updateLeadInSupabase:", err);
+    console.warn("[DB Error] updateLeadInSupabase:", err);
     return true;
   }
 }
 
-/** Delete Lead Record from Supabase PostgreSQL Database */
+/** Delete Lead Record from Neon PostgreSQL Database */
 export async function deleteLeadInSupabase(id: string): Promise<boolean> {
   try {
-    const { error } = await supabase.from("leads").delete().eq("id", id);
-    if (error) {
-      console.warn("[Supabase DB] Delete lead notice:", error.message);
-    }
+    await fetch(`/api/leads?id=${encodeURIComponent(id)}`, {
+      method: "DELETE",
+    });
     return true;
   } catch (err) {
-    console.warn("[Supabase DB Error] deleteLeadInSupabase:", err);
+    console.warn("[Neon DB Error] deleteLeadInSupabase:", err);
     return true;
   }
 }

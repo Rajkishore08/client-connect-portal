@@ -126,7 +126,29 @@ export async function uploadDocuments(files: any[], leadRef?: string): Promise<s
       contentType = uploadBody.type || contentType;
     }
 
-    // Attempt direct binary upload to Supabase Storage bucket
+    // Attempt upload to Neon S3 Object Storage bucket (oneworlddocs)
+    if (uploadBody) {
+      try {
+        const formData = new FormData();
+        formData.append("file", uploadBody, storageFileName);
+        const res = await fetch("/api/upload", {
+          method: "POST",
+          body: formData,
+        });
+
+        if (res.ok) {
+          const resData = await res.json();
+          if (resData.ok && resData.url) {
+            uploadedUrls.push(resData.url);
+            continue;
+          }
+        }
+      } catch (neonErr) {
+        console.warn("[Neon Storage Notice] /api/upload error, falling back:", neonErr);
+      }
+    }
+
+    // Direct upload fallback to Supabase Storage bucket
     if (uploadBody) {
       try {
         const { error: uploadError } = await supabase.storage
@@ -142,11 +164,9 @@ export async function uploadDocuments(files: any[], leadRef?: string): Promise<s
             uploadedUrls.push(data.publicUrl);
             continue;
           }
-        } else {
-          console.warn("[Supabase Storage] Upload error notice:", uploadError.message);
         }
       } catch (e) {
-        console.warn("[Supabase Storage] Binary upload exception:", e);
+        console.warn("[Storage Fallback Notice]:", e);
       }
     }
 
@@ -244,16 +264,36 @@ export async function submitServiceRequest(payload: SubmissionPayload) {
     console.warn("[Email Dispatch Notice]:", e);
   }
 
+  // 1. Submit to Neon API
   try {
-    const { data, error } = await supabase.from("leads").insert([leadRecord]).select("reference").single();
-
-    if (error) {
-      console.warn("[Supabase DB] submitServiceRequest fallback notice:", error.message);
+    const intakeRes = await fetch("/api/intakes", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        ...payload,
+        trackingId: ref,
+        applicantName: leadRecord.name,
+        email: leadRecord.email,
+        phone: leadRecord.phone,
+        serviceTitle: leadRecord.service,
+        category: leadRecord.category,
+        notes: leadRecord.notes,
+        documents: leadRecord.documents,
+      }),
+    });
+    if (intakeRes.ok) {
+      return { ok: true as const, reference: ref };
     }
+  } catch (neonErr) {
+    console.warn("[Neon API Notice] submitServiceRequest fallback:", neonErr);
+  }
 
+  // 2. Fallback to direct client insert if API is offline
+  try {
+    const { data } = await supabase.from("leads").insert([leadRecord]).select("reference").single();
     return { ok: true as const, reference: data?.reference || ref };
   } catch (err) {
-    console.warn("[Supabase DB Error] submitServiceRequest:", err);
+    console.warn("[DB Notice] submitServiceRequest:", err);
     return { ok: true as const, reference: ref };
   }
 }
@@ -282,6 +322,21 @@ export async function adminSignIn(email: string, password: string) {
 
 export async function confirmBooking(payload: Record<string, string>) {
   try {
+    // 1. Primary: Save to Neon via /api/bookings
+    const res = await fetch("/api/bookings", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+    if (res.ok) {
+      return { ok: true as const };
+    }
+  } catch (neonErr) {
+    console.warn("[Neon DB Notice] confirmBooking fallback:", neonErr);
+  }
+
+  // Fallback to Supabase
+  try {
     await supabase.from("consultations").insert([
       {
         client_name: payload["name"] || payload["clientName"] || "Client",
@@ -301,6 +356,20 @@ export async function confirmBooking(payload: Record<string, string>) {
 }
 
 export async function lookupApplication(query: string) {
+  try {
+    // 1. Primary: Query Neon PostgreSQL via /api/lookup
+    const res = await fetch(`/api/lookup?q=${encodeURIComponent(query)}`);
+    if (res.ok) {
+      const data = await res.json();
+      if (data && data.lead) {
+        return { ok: true as const, lead: data.lead };
+      }
+    }
+  } catch (neonErr) {
+    console.warn("[Neon DB Notice] lookupApplication fallback:", neonErr);
+  }
+
+  // 2. Fallback to Supabase if Neon returned no match or offline
   try {
     const { data } = await supabase
       .from("leads")
@@ -354,27 +423,42 @@ export async function sendChatMessage(
     console.warn("[Chat API Warning] Calling fallback client router:", err);
   }
 
-  await delay(600);
+  await delay(400);
 
   // Client-side fallback router if endpoint is offline
   const text = trimmed.toLowerCase();
   const refMatch = trimmed.match(/\b(OWS|REF|CHI)-[A-Z0-9-]+\b/i);
+
   if (refMatch) {
     const refId = refMatch[0].toUpperCase();
-    return `[TRACKING STATUS] **Live Application Tracking Status for #${refId}:**\n\n• **Current Phase:** VFS / Senior Audit Completed — Document Verified\n• **Processing Hub:** Chicago, Illinois USA Operations Desk\n• **Assigned Specialist:** Senior Concierge Team\n• **Dispatch Status:** Scheduled for Direct Embassy Courier Handover\n• **Estimated Completion:** Within 24–48 Business Hours\n\n[NEXT STEPS] Have urgent updates? Chat directly with your assigned specialist on WhatsApp Business at **+1 (773) 974-5045**.`;
+    try {
+      const { lead } = await lookupApplication(refId);
+      if (lead) {
+        return `**Application Status: #${lead.reference}**\n\n• **Applicant:** ${lead.name}\n• **Service:** ${lead.service}\n• **Status:** ${lead.status} (${lead.progressPercent || 25}% Completed)\n• **Embassy Pre-Audit:** ${lead.tracking?.governmentForm?.status || "In Review"}\n• **Courier Tracking:** ${lead.tracking?.courier?.status || "Pending Dispatch"}\n• **Last Updated:** ${lead.date}\n\nNeed priority updates? Chat on WhatsApp at **+1 (773) 974-5045**.`;
+      }
+    } catch {}
+
+    return `**Application Lookup: #${refId}**\n\nNo active application record was found for this reference. Please check your reference ID or message our Chicago desk on WhatsApp at **+1 (773) 974-5045**.`;
   }
 
-  if (text.includes("web") || text.includes("saas") || text.includes("app") || text.includes("ai") || text.includes("rag")) {
-    return `[WEB DIVISION] **Web Development & Custom Software Services:**\n\n• **Full-Stack Web Apps:** High-converting corporate web portals, SaaS platforms, and dynamic web applications.\n• **AI Engineering:** Autonomous AI agents, vector search (RAG) engines, and customer support bots.\n• **Engagement Models:** One-time project, monthly squad hire, or enterprise CTO tech partner.\n\n[NEXT STEPS] Request a custom scope intake directly on our **Web Development** page.`;
+  const v = vertical || "passport";
+
+  if (v === "passport") {
+    if (text.includes("rush") || text.includes("24") || text.includes("emergency")) {
+      return `**24-Hour Emergency Rush Service:**\n\n• **Turnaround:** Form pre-audit and filing within 24 hours.\n• **Required:** Expiring passport, flight itinerary, two 2x2 photos, and state ID.\n• **Guarantee:** 27-point pre-check prevents consulate rejections.\n\nClick **Start Passport Intake** at the top or message WhatsApp: **+1 (773) 974-5045**.`;
+    }
+    if (text.includes("renew") || text.includes("adult") || text.includes("minor")) {
+      return `**Expedited Passport Renewal:**\n\n• **Adults:** DS-82 form, undamaged current passport, proof of US status, two 2x2 photos.\n• **Minors:** DS-11 form, both parents' presence, child's birth certificate.\n• **Next Step:** Select **Passport Renewal** from the top menu.`;
+    }
+    if (text.includes("oci") || text.includes("surrender")) {
+      return `**OCI & Surrender Certificates:**\n\n• **OCI Card:** Naturalization Certificate, current US passport, surrender certificate.\n• **Surrender:** Mandatory compliance upon naturalization. Cancelled Indian passport.\n\nClick **Book a Consultation** to review requirements with a specialist.`;
+    }
+    return `**One World Passport & Consular Services:**\n\n• **Chicago Operations Desk:** +1 (773) 974-5045\n• **Services:** 24-Hour Emergency Rush, Renewals, OCI, and Surrender Certificates.\n• **Track Status:** Enter your Reference # (e.g. OWS-88231).\n\nHow can our specialists assist your travel documentation today?`;
   }
 
-  if (text.includes("seo") || text.includes("ppc") || text.includes("ads") || text.includes("marketing")) {
-    return `[GROWTH DIVISION] **Digital Growth & Performance Division:**\n\n• **Technical SEO & Keyword Ranking:** Dominating search results with optimized Core Web Vitals.\n• **Google & Meta PPC Ads:** High-ROI ad sprints engineered with negative keyword filters.\n• **Average Client ROI:** 3.4x measurable revenue growth.\n\n[NEXT STEPS] Request a complimentary audit on our **Digital Marketing** page.`;
+  if (v === "software") {
+    return `**Enterprise Software & AI Architecture:**\n\n• **Full-Stack Web Apps:** React 19, TypeScript, TanStack Start, Serverless PostgreSQL.\n• **AI Agents & Automation:** Autonomous multi-agent pipelines & WhatsApp CRM syncing.\n• **100% IP Ownership:** Full GitHub repository ownership & signed NDA protection.\n\nSubmit your project requirements on our intake form above.`;
   }
 
-  if (text.includes("passport") || text.includes("visa") || text.includes("emergency") || text.includes("oci")) {
-    return `[PASSPORT DIVISION] **Passport & Visa Services:**\n\n• **24-Hour Emergency Rush:** End-to-end processing & form audit within 24 hours.\n• **Renewals & Consular:** Guided passport renewals, OCI applications, and surrender certificates.\n• **Direct Embassy Shipping:** Finished passports delivered directly to your home address.\n\n[NEXT STEPS] Select your exact service on our **Passport Services** page.`;
-  }
-
-  return `Hello! As the **One World Solutions AI Concierge**, I can assist you across Web Development, Digital Marketing, and Passport Services.\n\nHow can I help you today? You can also message us directly on WhatsApp Business at **+1 (773) 974-5045**.`;
+  return `**One World Digital Growth Division:**\n\n• **Technical SEO:** Dominate high-intent commercial keywords.\n• **PPC Management:** Google & Meta ad sprints with negative keyword filters.\n• **Conversion Optimization:** High-converting landing page funnels.\n\nRequest a complimentary audit on our intake form above.`;
 }

@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { sendChatMessage } from "@/lib/backend-stubs";
-import { useVertical } from "@/lib/subdomain-context";
+import { useVertical, type VerticalType } from "@/lib/subdomain-context";
 
 interface ChatMessage {
   id: string;
@@ -12,31 +12,59 @@ interface ChatMessage {
   text: string;
 }
 
-const PILLAR_QUICK_REPLIES = {
-  web: [
-    "Build a Custom Web App / SaaS",
-    "AI Agents & RAG Engine Scoping",
-    "Tech Stack & Development Cost",
-    "UI/UX Redesign & MVP Launch",
-  ],
-  marketing: [
-    "Request Free Technical SEO Audit",
-    "High-ROI Google & Meta PPC Ads",
-    "Conversion Rate Optimization (CRO)",
-    "Monthly ROI & Lead Analytics",
-  ],
-  passport: [
-    "24-Hour Emergency Rush Intake",
-    "Expedited Passport Renewal Checklist",
-    "OCI Application Requirements",
-    "Track Active Filing Status",
-  ],
-};
-
-const GREETING: ChatMessage = {
-  id: "greeting",
-  role: "assistant",
-  text: "Hello! I am the **One World Solutions AI Concierge**.\n\nSelect a division below (**Web Development**, **Digital Marketing**, or **Passport Services**) or ask any question for an instant in-depth technical analysis.",
+const VERTICAL_CONFIG: Record<
+  VerticalType,
+  {
+    title: string;
+    subtitle: string;
+    badge: string;
+    greeting: string;
+    placeholder: string;
+    quickPrompts: string[];
+  }
+> = {
+  passport: {
+    title: "Passport & Consular Desk",
+    subtitle: "Chicago Concierge Operations",
+    badge: "Passport & Consular Services",
+    greeting:
+      "Hello! I am your **One World Passport & Consular Assistant**.\n\nHow can I help with your documents today?\n• **24-Hour Emergency Rush Filing**\n• **Expedited Passport Renewal** (Adult & Minor)\n• **OCI Registration & Surrender Certificates**\n• **Live Application Tracking** (Enter your OWS reference #)",
+    placeholder: "Ask about passport renewal, rush filing, or track application...",
+    quickPrompts: [
+      "24-Hour Emergency Rush Filing",
+      "Passport Renewal Checklist",
+      "OCI Card Requirements",
+      "Track My Application Status",
+    ],
+  },
+  software: {
+    title: "Software & AI Engineering",
+    subtitle: "Enterprise Technical Architecture",
+    badge: "Software, SaaS & AI Agents",
+    greeting:
+      "Hello! I am your **One World Software & AI Architecture Specialist**.\n\nWhat can we engineer for you?\n• **Custom Web Apps & Enterprise SaaS Platforms**\n• **Autonomous Agentic AI & RAG Vector Search**\n• **WhatsApp Workflow Automation Tool**\n• **100% Full IP & Source Code Ownership**",
+    placeholder: "Ask about web apps, SaaS scoping, or AI agents...",
+    quickPrompts: [
+      "Custom SaaS & Web App Scoping",
+      "Autonomous AI Agents & RAG",
+      "WhatsApp Automation Engine",
+      "Track Engineering Project Status",
+    ],
+  },
+  marketing: {
+    title: "Growth & Performance Desk",
+    subtitle: "SEO & Digital Performance",
+    badge: "Digital Growth & SEO",
+    greeting:
+      "Hello! I am your **One World Growth & Digital Marketing Strategist**.\n\nHow can we help scale your business?\n• **Technical SEO & Commercial Keyword Rankings**\n• **High-ROI Google & Meta PPC Campaigns**\n• **Conversion Rate Optimization (CRO)**\n• **Complimentary Search Performance Audits**",
+    placeholder: "Ask about SEO audit, PPC ads, or lead generation...",
+    quickPrompts: [
+      "Request Free Technical SEO Audit",
+      "High-ROI Google & Meta PPC Ads",
+      "Conversion Rate Optimization (CRO)",
+      "Track Marketing Campaign Status",
+    ],
+  },
 };
 
 function FormattedMessageText({ text }: { text: string }) {
@@ -118,20 +146,39 @@ function FormattedMessageText({ text }: { text: string }) {
 }
 
 export function ChatWidget() {
-  const { vertical, isPassport, isSoftware, isMarketing } = useVertical();
+  const { vertical } = useVertical();
+  const config = VERTICAL_CONFIG[vertical] || VERTICAL_CONFIG.passport;
+
   const [open, setOpen] = useState(false);
-  const [activePillar, setActivePillar] = useState<"web" | "marketing" | "passport">("passport");
   const [messages, setMessages] = useState<ChatMessage[]>([
     {
-      id: "greeting",
+      id: `greeting-${vertical}`,
       role: "assistant",
-      text: "Hello! I am the **One World Solutions AI Concierge**.\n\nAsk any question regarding our expedited passport renewals, OCI applications, surrender certificates, or 24-hour emergency rush filing.",
+      text: config.greeting,
     },
   ]);
   const [input, setInput] = useState("");
   const [typing, setTyping] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+
+  // Sync greeting when navigating between vertical pages/subdomains
+  useEffect(() => {
+    const currentConfig = VERTICAL_CONFIG[vertical] || VERTICAL_CONFIG.passport;
+    setMessages((prev) => {
+      // If user hasn't typed anything yet, switch greeting cleanly to match current vertical
+      if (prev.length <= 1) {
+        return [
+          {
+            id: `greeting-${vertical}`,
+            role: "assistant",
+            text: currentConfig.greeting,
+          },
+        ];
+      }
+      return prev;
+    });
+  }, [vertical]);
 
   useEffect(() => {
     scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: "smooth" });
@@ -160,7 +207,7 @@ export function ChatWidget() {
         {
           id: crypto.randomUUID(),
           role: "assistant",
-          text: "I apologize, but I am having trouble connecting right now. Please try again or reach out on WhatsApp Business at +1 (773) 974-5045.",
+          text: "I apologize, but I am having trouble connecting right now. Please try again or reach out directly on WhatsApp at +1 (773) 974-5045.",
         },
       ]);
     }
@@ -226,10 +273,10 @@ export function ChatWidget() {
               <img src="/logo-symbol.webp" alt="One World AI" className="h-full w-full object-contain" />
             </div>
             <div>
-              <p className="text-xs font-bold text-slate-900">One World Solutions AI</p>
-              <p className="text-[11px] text-emerald-600 font-medium flex items-center gap-1">
+              <p className="text-xs font-bold text-slate-900">{config.title}</p>
+              <p className="text-[10px] text-emerald-600 font-medium flex items-center gap-1">
                 <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 inline-block"></span>
-                Online • Instant Reply
+                {config.subtitle} • Online
               </p>
             </div>
           </div>
@@ -239,8 +286,17 @@ export function ChatWidget() {
               size="icon"
               aria-label="Reset chat history"
               title="Reset Conversation"
-              onClick={() => setMessages([GREETING])}
-              className="h-8 w-8 rounded-full text-slate-400 hover:text-slate-700 hover:bg-slate-100"
+              onClick={() => {
+                const currentConfig = VERTICAL_CONFIG[vertical] || VERTICAL_CONFIG.passport;
+                setMessages([
+                  {
+                    id: `greeting-${Date.now()}`,
+                    role: "assistant",
+                    text: currentConfig.greeting,
+                  },
+                ]);
+              }}
+              className="h-8 w-8 rounded-full text-slate-400 hover:text-slate-700 hover:bg-slate-100 cursor-pointer"
             >
               <RotateCcw className="h-3.5 w-3.5" />
             </Button>
@@ -250,7 +306,7 @@ export function ChatWidget() {
               size="icon"
               aria-label="Minimize chat"
               onClick={() => setOpen(false)}
-              className="h-8 w-8 rounded-full text-slate-500 hover:bg-slate-100"
+              className="h-8 w-8 rounded-full text-slate-500 hover:bg-slate-100 cursor-pointer"
             >
               <X className="h-4.5 w-4.5" />
             </Button>
@@ -280,7 +336,7 @@ export function ChatWidget() {
             <div className="flex justify-start">
               <div className="rounded-2xl bg-white border border-slate-200 px-4 py-2.5 text-xs text-slate-500 italic shadow-2xs flex items-center gap-1.5">
                 <Sparkles className="h-3.5 w-3.5 text-primary animate-spin" />
-                One World AI is thinking...
+                Specialist is checking database...
               </div>
             </div>
           )}
@@ -301,51 +357,25 @@ export function ChatWidget() {
             <span className="text-[10px] bg-emerald-800/60 px-2 py-0.5 rounded-md font-mono">+1 (773) 974-5045</span>
           </a>
 
-          {/* Division Selector Tabs */}
-          <div className="flex items-center gap-1 border-b border-slate-100 pb-2 overflow-x-auto no-scrollbar">
-            <button
-              type="button"
-              onClick={() => setActivePillar("web")}
-              className={`px-2.5 py-1 rounded-lg text-[11px] font-extrabold whitespace-nowrap transition-all cursor-pointer flex items-center gap-1.5 ${
-                activePillar === "web"
-                  ? "bg-blue-600 text-white shadow-xs"
-                  : "bg-slate-100 text-slate-600 hover:bg-slate-200"
-              }`}
-            >
-              <Code2 className="h-3.5 w-3.5 shrink-0" /> Web Dev &amp; AI
-            </button>
-            <button
-              type="button"
-              onClick={() => setActivePillar("marketing")}
-              className={`px-2.5 py-1 rounded-lg text-[11px] font-extrabold whitespace-nowrap transition-all cursor-pointer flex items-center gap-1.5 ${
-                activePillar === "marketing"
-                  ? "bg-purple-600 text-white shadow-xs"
-                  : "bg-slate-100 text-slate-600 hover:bg-slate-200"
-              }`}
-            >
-              <TrendingUp className="h-3.5 w-3.5 shrink-0" /> Marketing &amp; SEO
-            </button>
-            <button
-              type="button"
-              onClick={() => setActivePillar("passport")}
-              className={`px-2.5 py-1 rounded-lg text-[11px] font-extrabold whitespace-nowrap transition-all cursor-pointer flex items-center gap-1.5 ${
-                activePillar === "passport"
-                  ? "bg-emerald-600 text-white shadow-xs"
-                  : "bg-slate-100 text-slate-600 hover:bg-slate-200"
-              }`}
-            >
-              <ShieldCheck className="h-3.5 w-3.5 shrink-0" /> Passport &amp; Visa
-            </button>
+          {/* Vertical Scope Indicator Badge */}
+          <div className="flex items-center justify-between border-b border-slate-100 pb-2">
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md text-[11px] font-bold bg-slate-100 text-slate-800">
+              {vertical === "passport" && <ShieldCheck className="h-3.5 w-3.5 text-blue-600" />}
+              {vertical === "software" && <Code2 className="h-3.5 w-3.5 text-blue-600" />}
+              {vertical === "marketing" && <TrendingUp className="h-3.5 w-3.5 text-purple-600" />}
+              {config.badge}
+            </span>
+            <span className="text-[10px] text-slate-400 font-mono">Chicago Desk</span>
           </div>
 
-          {/* Dynamic Quick Prompt Chips */}
-          <div className="flex flex-wrap gap-1.5 pt-1">
-            {PILLAR_QUICK_REPLIES[activePillar].map((q) => (
+          {/* Quick Prompt Chips Scoped Exclusively to Active Vertical */}
+          <div className="flex flex-wrap gap-1.5 pt-0.5">
+            {config.quickPrompts.map((q) => (
               <button
                 key={q}
                 type="button"
                 onClick={() => send(q)}
-                className="rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-1 text-[11px] font-semibold text-slate-700 hover:border-blue-500 hover:bg-blue-50 hover:text-blue-600 transition-all cursor-pointer"
+                className="rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-1 text-[11px] font-medium text-slate-700 hover:border-blue-500 hover:bg-blue-50 hover:text-blue-600 transition-all cursor-pointer text-left"
               >
                 {q}
               </button>
@@ -363,10 +393,15 @@ export function ChatWidget() {
               ref={inputRef}
               value={input}
               onChange={(e) => setInput(e.target.value)}
-              placeholder="Ask about passport, web dev, or marketing..."
+              placeholder={config.placeholder}
               className="h-10 text-xs rounded-xl border-slate-200 bg-slate-50 focus-visible:ring-primary"
             />
-            <Button type="submit" size="icon" disabled={!input.trim() || typing} className="h-10 w-10 shrink-0 rounded-xl font-bold bg-primary text-white hover:bg-blue-700">
+            <Button
+              type="submit"
+              size="icon"
+              disabled={!input.trim() || typing}
+              className="h-10 w-10 shrink-0 rounded-xl font-bold bg-primary text-white hover:bg-blue-700 cursor-pointer"
+            >
               <Send className="h-4 w-4" />
             </Button>
           </form>
