@@ -110,7 +110,7 @@ export function PrintableChecklistModal({
               </div>
               <div class="field-box">
                 <div class="field-label">Filing Speed Tier</div>
-                <div class="field-val">${applicantInfo?.speedTier || "2–4 Day Expedited"}</div>
+                <div class="field-val">${applicantInfo?.speedTier || "Normal Processing"}</div>
               </div>
             </div>
           </div>

@@ -95,8 +95,8 @@ const SERVICE_CATALOG = {
       { id: "lost-damaged-passport", name: "Lost / Damaged Passport", desc: "Police report guidance & expedited replacement" },
     ],
     scopeOptions: ["Standard Adult", "Minor (Under 18)", "Spouse / Naturalized", "Emergency Hand Carry"],
-    budgetTiers: ["Standard Expedited", "2–4 Day Expedited", "24H Emergency Rush (Custom Quote)"],
-    timelines: ["24–48 Hours", "3–5 Days", "1–2 Weeks", "Standard Processing"],
+    budgetTiers: ["Normal Processing (Standard Gov Fee)", "Premium Processing (Priority Gov Fee)"],
+    timelines: ["Normal Processing", "Premium Processing"],
   },
 };
 

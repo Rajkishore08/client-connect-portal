@@ -4,12 +4,11 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { SPEED_TIERS, SpeedTier } from "@/data/mock-data";
 
-const defaultTier: SpeedTier = SPEED_TIERS[1] ?? {
-  id: "express",
-  name: "2–4 Day Expedited",
-  turnaround: "2 to 4 Days",
-  popular: true,
-  description: "Fast-track processing for travel within the next 1–2 weeks.",
+const defaultTier: SpeedTier = SPEED_TIERS[0] ?? {
+  id: "normal-processing",
+  name: "Normal Processing",
+  turnaround: "Standard Government Queue",
+  description: "Standard government processing with full 27-point document pre-audit and zero-rejection filing. Standard government fee applies.",
 };
 
 export function TurnaroundEstimator() {
@@ -76,28 +75,24 @@ export function TurnaroundEstimator() {
       {/* Division 01: Passport Tiers */}
       {activeDivision === "passport" && (
         <div className="mt-8 space-y-6">
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="grid gap-4 sm:grid-cols-2">
             {SPEED_TIERS.map((tier) => {
               const isSelected = selectedTier.id === tier.id;
+              const isPremium = tier.id === "premium-processing";
               return (
                 <button
                   key={tier.id}
                   type="button"
                   onClick={() => setSelectedTier(tier)}
-                  className={`group glass-card relative flex flex-col justify-between p-5 text-left transition-all rounded-2xl border ${
+                  className={`group glass-card relative flex flex-col justify-between p-5 text-left transition-all rounded-2xl border cursor-pointer ${
                     isSelected
                       ? "border-primary bg-white ring-2 ring-primary/30 shadow-lift"
                       : "border-white/80 bg-white/70 hover:bg-white hover:border-primary/40"
                   }`}
                 >
-                  {tier.emergency && (
-                    <span className="absolute -top-2.5 left-4 rounded-md bg-accent px-2.5 py-0.5 text-[10px] font-bold text-white uppercase tracking-wide shadow-2xs">
-                      24H Emergency
-                    </span>
-                  )}
-                  {tier.popular && (
+                  {isPremium && (
                     <span className="absolute -top-2.5 left-4 rounded-md bg-primary px-2.5 py-0.5 text-[10px] font-bold text-primary-foreground uppercase tracking-wide shadow-2xs">
-                      Most Popular
+                      Priority Handling
                     </span>
                   )}
 
@@ -108,7 +103,9 @@ export function TurnaroundEstimator() {
                     </div>
 
                     <div className="mt-2 flex flex-col gap-0.5">
-                      <span className="text-lg font-extrabold text-primary">Custom Quote</span>
+                      <span className="text-base font-extrabold text-primary">
+                        {isPremium ? "Premium Fee Tier" : "Standard Fee Tier"}
+                      </span>
                       <span className="text-[10px] text-slate-500 font-medium">Finalized during scoping consultation</span>
                     </div>
 
@@ -128,8 +125,8 @@ export function TurnaroundEstimator() {
 
           <div className="glass-card p-4 rounded-2xl border border-white/90 bg-white/80 flex flex-col sm:flex-row items-center justify-between gap-4">
             <div className="space-y-0.5">
-              <p className="text-xs font-semibold text-primary">Selected Passport Speed: {selectedTier.name}</p>
-              <p className="text-xs text-muted-foreground">Estimated Delivery: <strong className="text-foreground">{getEstimatedDate(selectedTier.id === "same-day" ? 1 : selectedTier.id === "express" ? 3 : 7)}</strong></p>
+              <p className="text-xs font-semibold text-primary">Selected Processing: {selectedTier.name}</p>
+              <p className="text-xs text-muted-foreground">Estimated Review Start: <strong className="text-foreground">{getEstimatedDate(selectedTier.id === "premium-processing" ? 1 : 3)}</strong></p>
             </div>
             <Button size="lg" className="font-bold shadow-md">
               Launch Passport Intake →

@@ -88,12 +88,11 @@ function Field({
   );
 }
 
-const defaultTier: SpeedTier = SPEED_TIERS[1] ?? {
-  id: "express",
-  name: "2–4 Day Expedited",
-  turnaround: "2 to 4 Days",
-  popular: true,
-  description: "Fast-track processing for travel within the next 1–2 weeks.",
+const defaultTier: SpeedTier = SPEED_TIERS[0] ?? {
+  id: "normal-processing",
+  name: "Normal Processing",
+  turnaround: "Standard Government Queue",
+  description: "Standard government processing with full 27-point document pre-audit and zero-rejection filing. Standard government fee applies.",
 };
 
 import { PrintableChecklistModal } from "@/components/site/PrintableChecklistModal";
@@ -234,46 +233,48 @@ export function ServiceIntakeForm({ service }: { service: ServiceConfig }) {
         </ul>
       </section>
 
-      {/* 2. Processing Speed Tier Selector */}
+      {/* 2. Processing Service Type Selector */}
       <section className="surface-card p-5 sm:p-6">
         <div className="flex items-center gap-2 mb-1">
           <Zap className="h-5 w-5 text-accent" />
-          <h2 className="text-lg font-bold">Select Processing Speed Tier</h2>
+          <h2 className="text-lg font-bold">Select Processing Service</h2>
         </div>
         <p className="text-sm text-muted-foreground">
-          Choose how quickly you need your travel document processed.
+          Choose between Normal Processing and Premium Processing. Both services carry different official government processing fees.
         </p>
 
-        <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="mt-4 grid gap-4 sm:grid-cols-2">
           {SPEED_TIERS.map((tier) => {
             const isSelected = selectedTier.id === tier.id;
+            const isPremium = tier.id === "premium-processing";
             return (
               <button
                 key={tier.id}
                 type="button"
                 onClick={() => setSelectedTier(tier)}
-                className={`relative flex flex-col justify-between rounded-xl border p-3.5 text-left transition-all ${
+                className={`relative flex flex-col justify-between rounded-xl border p-4 text-left transition-all cursor-pointer ${
                   isSelected
                     ? "border-primary bg-primary-soft/60 ring-2 ring-primary/20 shadow-xs"
                     : "border-border bg-background hover:border-muted-foreground/30"
                 }`}
               >
-                {tier.emergency && (
-                  <span className="mb-2 inline-block self-start rounded bg-destructive px-1.5 py-0.5 text-[9px] font-bold text-destructive-foreground uppercase">
-                    24h Emergency
+                {isPremium && (
+                  <span className="mb-2 inline-block self-start rounded bg-primary px-2 py-0.5 text-[10px] font-bold text-primary-foreground uppercase tracking-wide">
+                    Priority Handling
                   </span>
                 )}
                 <div>
-                  <div className="font-bold text-sm text-foreground">{tier.name}</div>
-                  <div className="mt-1 text-[11px] text-primary font-bold">
-                    Finalized in Consultation
+                  <div className="font-bold text-base text-foreground">{tier.name}</div>
+                  <div className="mt-1 text-xs text-primary font-bold">
+                    {isPremium ? "Premium Government & Service Fee" : "Standard Government & Service Fee"}
                   </div>
-                  <p className="mt-1.5 text-[11px] text-muted-foreground leading-tight">
+                  <p className="mt-2 text-xs text-muted-foreground leading-relaxed">
                     {tier.description}
                   </p>
                 </div>
-                <div className="mt-3 text-[11px] font-semibold text-muted-foreground border-t border-border/50 pt-2">
-                  Turnaround: <span className="text-foreground">{tier.turnaround}</span>
+                <div className="mt-4 flex items-center justify-between text-xs font-semibold text-muted-foreground border-t border-border/50 pt-2.5">
+                  <span>Queue: <span className="text-foreground">{tier.turnaround}</span></span>
+                  <span className="text-[11px] text-primary font-medium">Finalized in Consultation</span>
                 </div>
               </button>
             );

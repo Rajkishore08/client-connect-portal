@@ -656,30 +656,17 @@ export interface SpeedTier {
 
 export const SPEED_TIERS: SpeedTier[] = [
   {
-    id: "same-day",
-    name: "24-Hour Emergency Rush",
-    turnaround: "1 Business Day",
-    emergency: true,
-    description: "End-to-end application processing and form filling within 24 hrs. Direct priority concierge handler.",
+    id: "normal-processing",
+    name: "Normal Processing",
+    turnaround: "Standard Government Queue",
+    description: "Standard government processing with full 27-point document pre-audit and zero-rejection filing. Standard government fee applies.",
   },
   {
-    id: "express",
-    name: "2–4 Day Expedited",
-    turnaround: "2 to 4 Days",
+    id: "premium-processing",
+    name: "Premium Processing",
+    turnaround: "Priority Expedited Queue",
     popular: true,
-    description: "Fast-track processing for travel within the next 1–2 weeks.",
-  },
-  {
-    id: "fast-track",
-    name: "5–7 Day Fast-Track",
-    turnaround: "5 to 7 Days",
-    description: "Accelerated review with full pre-verification of all documents.",
-  },
-  {
-    id: "standard-expedited",
-    name: "8–14 Day Standard Expedited",
-    turnaround: "8 to 14 Days",
-    description: "Standard guided processing, guaranteed zero-rejection submission.",
+    description: "Priority expedited government & concierge handling for urgent travel timelines. Premium government processing fee applies.",
   },
 ];
 
